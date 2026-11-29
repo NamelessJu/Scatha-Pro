@@ -335,6 +335,18 @@ public class MainCommand extends ScathaProCommand
                 scathaPro.chatManager.sendChatDivider();
                 return Command.SINGLE_SUCCESS;
             })
+        )
+        .then(LiteralArgumentBuilder.<T>literal("markLocation")
+            .executes(_ -> {
+                scathaPro.waypointsManager.markPosition();
+                return Command.SINGLE_SUCCESS;
+            })
+        )
+        .then(LiteralArgumentBuilder.<T>literal("removeMarkedLocation")
+            .executes(_ -> {
+                scathaPro.waypointsManager.hideMarkedPosition();
+                return Command.SINGLE_SUCCESS;
+            })
         );
     }
 

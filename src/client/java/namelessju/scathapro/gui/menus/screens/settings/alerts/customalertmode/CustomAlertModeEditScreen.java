@@ -10,14 +10,13 @@ import namelessju.scathapro.alerts.title.DynamicAlertTitleTemplate;
 import namelessju.scathapro.alerts.title.FullAlertTitleTemplate;
 import namelessju.scathapro.files.customalertmode.CustomAlertModeMeta;
 import namelessju.scathapro.files.customalertmode.CustomAlertModeProperties;
+import namelessju.scathapro.gui.menus.framework.screens.InfoMessageScreen;
 import namelessju.scathapro.gui.menus.framework.screens.ScathaProLayoutScreen;
 import namelessju.scathapro.gui.menus.framework.widgets.ScathaProEditBox;
 import namelessju.scathapro.gui.menus.framework.widgets.lists.ScathaProGuiList;
 import namelessju.scathapro.gui.menus.framework.widgets.sliders.FloatSlider;
-import namelessju.scathapro.gui.menus.screens.InfoMessageScreen;
 import namelessju.scathapro.util.FileUtil;
 import namelessju.scathapro.util.Util;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -80,7 +79,7 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
         if (alertEditDataMap != null) return;
 
         alertEditDataMap = new HashMap<>();
-        for (Alert alert : scathaPro.alertManager)
+        for (Alert alert : scathaPro.alerts)
         {
             CustomAlertModeProperties.AlertPropertiesValue alertProperties = modeProperties.alertProperties.getPropertiesFor(alert);
             AlertEditData editData;
@@ -128,23 +127,26 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
                 );
                 if (success)
                 {
-                    InfoMessageScreen infoScreen = new InfoMessageScreen(CustomAlertModeEditScreen.this,
-                        Component.literal("Custom alert mode exported"),
-                        Component.literal("Exported as \"" + file.getName() + "\"")
+                    minecraft.gui.setScreen(
+                        new InfoMessageScreen(CustomAlertModeEditScreen.this,
+                            Component.literal("Custom alert mode exported"),
+                            Component.literal("Exported as \"" + file.getName() + "\"")
+                        )
+                        .withExtraWidgets(
+                            Button.builder(Component.literal("Show File"),
+                                _ -> {
+                                    try
+                                    {
+                                        FileUtil.openFileInExplorer(file);
+                                    }
+                                    catch (IOException e)
+                                    {
+                                        ScathaPro.LOGGER.error("Failed to open exported custom alert mode file in explorer", e);
+                                    }
+                                }
+                            ).size(200, 20).build()
+                        )
                     );
-                    infoScreen.setExtraWidgets(new AbstractWidget[] {
-                        Button.builder(Component.literal("Show File"), _ -> {
-                            try
-                            {
-                                FileUtil.openFileInExplorer(file);
-                            }
-                            catch (IOException e)
-                            {
-                                ScathaPro.LOGGER.error("Failed to open exported custom alert mode file in explorer", e);
-                            }
-                        }).size(200, 20).build()
-                    });
-                    minecraft.gui.setScreen(infoScreen);
                 }
                 else minecraft.gui.setScreen(new InfoMessageScreen(CustomAlertModeEditScreen.this,
                     Component.literal("Custom alert mode export failed").withColor(TextColor.RED),
@@ -155,20 +157,18 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
         if (isNewMode)
         {
             exportButton.active = false;
-            exportButton.setTooltip(Tooltip.create(
+            exportButton.setTooltip(tooltip(
                 Component.literal("Save your new mode before exporting!").withColor(TextColor.YELLOW)
             ));
         }
-        else exportButton.setTooltip(Tooltip.create(
-            Component.literal("Unsaved changes will not be exported!").withColor(TextColor.GRAY)
-        ));
+        else exportButton.setTooltip(tooltip("Unsaved changes will not be exported!"));
 
         headerWidgetsLayout.addChild(headerSubLayout);
         addTitleHeader(headerWidgetsLayout);
 
 
         list = addScrollList(new ScathaProGuiList(minecraft, this, layout, 125));
-        for (Alert alert : scathaPro.alertManager)
+        for (Alert alert : scathaPro.alerts)
         {
             AlertEditData data = alertEditDataMap.get(alert);
             if (data == null)
@@ -236,7 +236,7 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
     @Override
     public void removed()
     {
-        for (Alert alert : scathaPro.alertManager)
+        for (Alert alert : scathaPro.alerts)
         {
             alert.stopSound(scathaPro.soundManager);
         }
@@ -327,9 +327,7 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
             // Titles
 
             AlertTitleTemplate titleTemplate = alert.titleTemplate;
-            Tooltip titleFormattingTooltip = Tooltip.create(
-                Component.literal("Supports formatting\ncodes using '&'").withColor(TextColor.GRAY)
-            );
+            Tooltip titleFormattingTooltip = tooltip("Supports formatting\ncodes using '&'");
 
             addChild(label(0, 23, Component.literal("Title").withColor(TextColor.GRAY)));
 
@@ -362,13 +360,7 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
             subtitleEditBox.setResponder(newValue -> editData.subtitleText = newValue);
 
             addChild(label(halfRowWidth + 5, 23, Component.literal("Subtitle")
-                //? if >= 26.2 {
-                .withColor(
-                //? } else {
-                /*.withStyle(
-                *///? }
-                    canEditSubtitle ? TextColor.GRAY : TextColor.DARK_GRAY
-                )
+                .withColor(canEditSubtitle ? TextColor.GRAY : TextColor.DARK_GRAY)
             ));
 
             if (!canEditSubtitle)
@@ -389,7 +381,7 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
             if (!canPlayAudio)
             {
                 playButton.active = false;
-                playButton.setTooltip(Tooltip.create(
+                playButton.setTooltip(tooltip(
                     Component.literal("Mode needs to be selected to play custom sound").withColor(TextColor.YELLOW)
                 ));
             }
@@ -399,7 +391,9 @@ public class CustomAlertModeEditScreen extends ScathaProLayoutScreen
                 halfRowWidth + 5, 75, 150, 20,
                 Component.literal("Volume"),
                 0f, 1f, editData.soundVolume,
-                value -> editData.soundVolume = value
+                (_, value, allowValueUpdates) -> {
+                    if (allowValueUpdates) editData.soundVolume = value;
+                }
             ).setStepSize(0.01f).setValueComponentSupplier(FloatSlider.PERCENTAGE_COMPONENT_SUPPLIER_WITH_OFF));
 
             Component selectSoundComponent = Component.literal("Select New Sound...");

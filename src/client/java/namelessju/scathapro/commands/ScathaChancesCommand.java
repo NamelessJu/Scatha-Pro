@@ -37,7 +37,7 @@ public class ScathaChancesCommand extends ScathaProCommand
     @Override
     protected String[] getAliases()
     {
-        return new String[] {"scacha", "scacha_alpha", "scathachances_alpha"};
+        return new String[] {"scacha"};
     }
 
     @Override
@@ -77,13 +77,9 @@ public class ScathaChancesCommand extends ScathaProCommand
     {
         boolean hasAttributes = magicFind > 0 || petLuck > 0;
 
-        boolean useAlphaChances = context.getInput().split(" ", 2)[0].endsWith("_alpha");
-        float rareChance
-            = useAlphaChances ? Constants.scathaPetBaseChanceRareAlpha : Constants.scathaPetBaseChanceRare;
-        float epicChance
-            = useAlphaChances ? Constants.scathaPetBaseChanceEpicAlpha : Constants.scathaPetBaseChanceEpic;
-        float legendaryChance
-            = useAlphaChances ? Constants.scathaPetBaseChanceLegendaryAlpha : Constants.scathaPetBaseChanceLegendary;
+        float rareChance = Constants.scathaPetBaseChanceRare;
+        float epicChance = Constants.scathaPetBaseChanceEpic;
+        float legendaryChance = Constants.scathaPetBaseChanceLegendary;
 
         if (hasAttributes)
         {
@@ -105,14 +101,12 @@ public class ScathaChancesCommand extends ScathaProCommand
         if (kills > 0)
         {
             calculateChancesForKills(
-                useAlphaChances,
                 rareChance, epicChance, legendaryChance, anyChance,
                 kills,
                 getAttributesComponent(magicFind, petLuck)
             );
         }
         else calculateRegularChances(
-            useAlphaChances,
             rareChance, epicChance, legendaryChance, anyChance,
             hasAttributes ? getAttributesComponent(magicFind, petLuck) : null
         );
@@ -138,7 +132,6 @@ public class ScathaChancesCommand extends ScathaProCommand
     }
 
     private void calculateRegularChances(
-        boolean isAlphaChances,
         float finalChanceRare, float finalChanceEpic, float finalChanceLegendary, float finalChanceAny,
         @Nullable Component attributesComponent
     )
@@ -189,20 +182,10 @@ public class ScathaChancesCommand extends ScathaProCommand
             .append(Component.literal("(" + legendaryKillsAverage + " Scatha kills on average)").withStyle(grayItalicStyle)),
             false
         );
-        if (isAlphaChances)
-        {
-            scathaPro.chatManager.sendChatMessage(
-                Component.empty().withColor(TextColor.GRAY)
-                    .append(Component.literal("\u26A0 ").withColor(TextColor.YELLOW))
-                    .append("This command is for the Magic Find update on the alpha network! For the regular calculation remove the \"_alpha\" suffix."),
-                false
-            );
-        }
         scathaPro.chatManager.sendChatDivider();
     }
 
     private void calculateChancesForKills(
-        boolean isAlphaChances,
         float finalChanceRare, float finalChanceEpic, float finalChanceLegendary, float finalChanceAny,
         int kills, @NonNull Component attributesComponent
     )
@@ -261,15 +244,6 @@ public class ScathaChancesCommand extends ScathaProCommand
                 .withColor(TextColor.GOLD)),
             false
         );
-        if (isAlphaChances)
-        {
-            scathaPro.chatManager.sendChatMessage(
-                Component.empty().withColor(TextColor.GRAY)
-                    .append(Component.literal("\u26A0 ").withColor(TextColor.YELLOW))
-                    .append("This command is for the Magic Find update on the alpha network!"),
-                false
-            );
-        }
         scathaPro.chatManager.sendChatDivider();
     }
 

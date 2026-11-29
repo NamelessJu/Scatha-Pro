@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -54,7 +53,7 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
         gridBuilder.addEmptyCell();
         gridBuilder.addSingleCell(magicFindInput = makeEditBox(
             "Magic Find", "0", Style.EMPTY.withColor(TextColor.AQUA)
-        )).setTooltip(Tooltip.create(Component.literal("Remember to add\nBestiary Magic Find!").withColor(TextColor.GRAY)));
+        )).setTooltip(tooltip("Remember to add\nBestiary Magic Find!"));
         gridBuilder.addSingleCell(petLuckInput = makeEditBox(
             "Pet Luck", "0", Style.EMPTY.withColor(TextColor.LIGHT_PURPLE)
         ));
@@ -63,10 +62,10 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
                 setValue(magicFindInput, scathaPro.persistentDataProfileManager.getTotalMagicFind(null));
                 setValue(petLuckInput, scathaPro.getProfileData().petLuck.getOr(-1f));
             }
-        ).build()).setTooltip(Tooltip.create(Component.literal("""
+        ).build()).setTooltip(tooltip("""
                 Sets Magic Find and Pet Luck
                 from the saved Scatha farming
-                MF, Bestiary MF and PL values""").withColor(TextColor.GRAY)));
+                MF, Bestiary MF and PL values"""));
         gridBuilder.addMultipliedGap(0.5f);
         gridBuilder.addFullWidth(new StringWidget(Component.literal("Scatha Kills Per Hour:").withColor(TextColor.RED), font), true, false);
         gridBuilder.addFullWidth(scathaRateInput = makeEditBox(
@@ -81,7 +80,7 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
             ).withColor(TextColor.GRAY), font
         ).setCentered(true), false, false);
 
-        gridBuilder.addToContent(layout);
+        gridBuilder.applyToLayout(layout);
 
         addDoneButtonFooter();
     }

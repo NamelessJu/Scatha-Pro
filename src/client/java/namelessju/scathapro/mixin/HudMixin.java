@@ -7,6 +7,7 @@ import namelessju.scathapro.gui.menus.screens.settings.playerrotation.PlayerRota
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,15 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >= 26.2 {
-import net.minecraft.client.gui.Hud;
-
 @Mixin(Hud.class)
-//? } else {
-/*import net.minecraft.client.gui.Gui;
-
-@Mixin(Gui.class)
-*///? }
 public abstract class HudMixin
 {
     @Shadow @Final private Minecraft minecraft;
@@ -69,17 +62,28 @@ public abstract class HudMixin
         method = "extractRenderState",
         at = @At(
             value = "INVOKE",
-            //? if >= 26.2 {
-            target = "Lnet/minecraft/client/gui/Hud;extractEffects(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            //? } else {
-            /*target = "Lnet/minecraft/client/gui/Gui;extractEffects(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            *///? }
+            target = "Lnet/minecraft/client/gui/Hud;extractCameraOverlays(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
             ordinal = 0,
             shift = At.Shift.AFTER
         )
     )
-    private void extractMainOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci)
+    private void extractWaypoints(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci)
     {
+        ScathaPro.instance().waypointsManager.extractRenderState(graphics, minecraft.getDeltaTracker());
+    }
+
+    @Inject(
+        method = "extractRenderState",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/Hud;extractEffects(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            ordinal = 0,
+            shift = At.Shift.AFTER
+        )
+    )
+    private void extractOverlays(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci)
+    {
+        ScathaPro.instance().pinnedAchievementsOverlay.extractRenderState(graphics, deltaTracker);
         ScathaPro.instance().mainOverlay.extractRenderStateIfVisible(graphics, deltaTracker);
     }
 
@@ -87,11 +91,7 @@ public abstract class HudMixin
         method = "extractRenderState",
         at = @At(
             value = "INVOKE",
-            //? if >= 26.2 {
             target = "Lnet/minecraft/client/gui/Hud;extractTitle(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            //? } else {
-            /*target = "Lnet/minecraft/client/gui/Gui;extractTitle(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            *///? }
             ordinal = 0,
             shift = At.Shift.AFTER
         )
@@ -105,11 +105,7 @@ public abstract class HudMixin
         method = "extractRenderState",
         at = @At(
             value = "INVOKE",
-            //? if >= 26.2 {
             target = "Lnet/minecraft/client/gui/Hud;extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            //? } else {
-            /*target = "Lnet/minecraft/client/gui/Gui;extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            *///? }
             ordinal = 0,
             shift = At.Shift.AFTER
         )

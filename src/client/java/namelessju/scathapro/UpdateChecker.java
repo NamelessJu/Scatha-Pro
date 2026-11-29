@@ -4,11 +4,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import namelessju.scathapro.util.JsonUtil;
+import namelessju.scathapro.util.TextUtil;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
 import org.jspecify.annotations.Nullable;
 
@@ -95,20 +94,19 @@ public class UpdateChecker
                                 String downloadLink = MODRINTH_VERSIONS_BASE_URL + "?l=" + MOD_LOADER + (minecraftVersion != null ? "&g=" + minecraftVersion : "");
 
                                 String finalLatestVersion = latestVersion;
-                                scathaPro.runNextTick(() -> scathaPro.chatManager.sendChatMessage(Component.empty().withColor(TextColor.GOLD)
-                                    .append("A newer " + ScathaPro.MOD_NAME + " version (" + finalLatestVersion + ") is available! You can download it ")
-                                    .append(Component.literal("here").setStyle(Style.EMPTY
-                                        //? if >= 26.2 {
-                                        .withColor(TextColor.BLUE)
-                                        //? } else {
-                                        /*.withColor(   TextColor.BLUE)
-                                        *///? }
-                                        .withUnderlined(true)
-                                        .withHoverEvent(new HoverEvent.ShowText(Component.literal(downloadLink).withColor(TextColor.GRAY)))
-                                        .withClickEvent(new ClickEvent.OpenUrl(URI.create(downloadLink)))
-                                    ))
-                                    .append(".")
-                                ));
+                                scathaPro.runNextTick(() -> {
+                                    scathaPro.chatManager.sendChatMessage(
+                                        Component.literal("A newer " + ScathaPro.MOD_NAME + " version (" + finalLatestVersion + ") is available!")
+                                            .withColor(TextColor.GOLD)
+                                    );
+                                    scathaPro.chatManager.sendChatMessage(
+                                        TextUtil.componentButton(
+                                        "Changelog & Download",
+                                            TextUtil.tooltipComponent(scathaPro, downloadLink), new ClickEvent.OpenUrl(URI.create(downloadLink))
+                                        ),
+                                        false
+                                    );
+                                });
                             }
                             else
                             {

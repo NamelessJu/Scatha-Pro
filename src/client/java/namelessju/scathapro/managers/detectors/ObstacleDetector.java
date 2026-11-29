@@ -53,7 +53,7 @@ public class ObstacleDetector
         else obstacleChestTickTimer = 0;
         if (obstacleBlockFound != null && !obstacleFoundBefore)
         {
-            scathaPro.alertManager.obstacleAlert.play(scathaPro,
+            scathaPro.alerts.obstacleAlert.play(scathaPro,
                 obstacleBlockFound.getName().withColor(TextColor.GRAY)
             );
         }

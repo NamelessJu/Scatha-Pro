@@ -6,6 +6,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import namelessju.scathapro.ScathaPro;
+import namelessju.scathapro.achievements.PinnedAchievements;
 import namelessju.scathapro.achievements.UnlockedAchievements;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.files.framework.ObjectRootJsonFile;
@@ -101,7 +102,7 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
         public static class StatsToday extends ObjectValue
         {
             private StatsToday() {}
-            public final PrimitiveValueWithDefault<Integer> regularWormKills
+            public final PrimitiveValueWithDefault<Integer> stonewormKills
                 = addPrimitiveWithDefault("wormKills.regularWorms", INTEGER_SERIALIZER, 0);
             public final PrimitiveValueWithDefault<Integer> scathaKills
                 = addPrimitiveWithDefault("wormKills.scathas", INTEGER_SERIALIZER, 0);
@@ -137,6 +138,8 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
 
         public final UnlockedAchievements unlockedAchievements
             = addValue("unlockedAchievements", new UnlockedAchievements());
+        public final PinnedAchievements pinnedAchievements
+            = addValue("pinnedAchievements", new PinnedAchievements());
 
         public final PrimitiveValueWithDefault<Integer> wrongAxisNotificationsShown
             = addPrimitiveWithDefault("wrongAxisNotificationsShown", INTEGER_SERIALIZER, 0);

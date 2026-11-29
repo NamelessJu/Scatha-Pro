@@ -18,40 +18,20 @@ import net.minecraft.client.Minecraft;
 //? } else {
 /*import net.minecraft.client.DeltaTracker;
  *///? }
-//? if <= 26.1.2
-//import net.minecraft.client.renderer.RenderBuffers;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin
 {
-    @Shadow @Final
-    //? if >= 26.2 {
-    private SubmitNodeStorage handAndScreenSubmitNodeStorage;
-    //? } else {
-    /*private SubmitNodeStorage submitNodeStorage;
-    *///? }
-    @Shadow @Final
-    private FeatureRenderDispatcher featureRenderDispatcher;
-    @Shadow @Final
-    private ProjectionMatrixBuffer hud3dProjectionMatrixBuffer;
-    @Shadow @Final
-    private Projection hudProjection;
-
-    //? if <= 26.1.2 {
-    /*@Shadow @Final
-    private RenderBuffers renderBuffers;
-    *///? }
+    @Shadow @Final private SubmitNodeStorage handAndScreenSubmitNodeStorage;
+    @Shadow @Final private FeatureRenderDispatcher featureRenderDispatcher;
+    @Shadow @Final private ProjectionMatrixBuffer hud3dProjectionMatrixBuffer;
+    @Shadow @Final private Projection hudProjection;
 
     @Inject(
         method = "render",
         at = @At(
             value = "INVOKE",
-            //? if >= 26.2 {
             target = "Lnet/minecraft/client/renderer/RenderBuffers;endFrame()V"
-            //? } else {
-            /*target = "Lnet/minecraft/client/gui/render/GuiRenderer;endFrame()V",
-            shift = At.Shift.AFTER
-            *///? }
         )
     )
     //? if >= 26.3 {
@@ -62,19 +42,13 @@ public abstract class GameRendererMixin
     {
         ScathaPro.instance().itemPopupRenderer.render(
             hud3dProjectionMatrixBuffer, hudProjection,
-            //? if >= 26.2 {
             handAndScreenSubmitNodeStorage,
-            //? } else {
-            /*submitNodeStorage,
-            *///? }
             //? if >= 26.3 {
             Minecraft.getInstance().getDeltaTracker(),
             //? } else {
             /*deltaTracker,
             *///? }
             featureRenderDispatcher
-            //? if <= 26.1.2
-            //, renderBuffers
         );
     }
 }

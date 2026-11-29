@@ -7,6 +7,7 @@ import namelessju.scathapro.achievements.Achievement;
 import namelessju.scathapro.events.ScathaProEvents;
 import namelessju.scathapro.files.PersistentData;
 import namelessju.scathapro.miscellaneous.data.AprilFoolsFakePetDrop;
+import namelessju.scathapro.miscellaneous.data.enums.ScathaCoordsAction;
 import namelessju.scathapro.parsing.PlayerListParser;
 import namelessju.scathapro.util.JsonUtil;
 import namelessju.scathapro.util.SkyBlockItemUtil;
@@ -50,7 +51,7 @@ public final class ScathaProGameplayListeners
     private static void onWormPreSpawn(ScathaPro scathaPro)
     {
         scathaPro.coreManager.startWormSpawnCooldown(true);
-        scathaPro.alertManager.wormPreSpawnAlert.play(scathaPro);
+        scathaPro.alerts.wormPreSpawnAlert.play(scathaPro);
         scathaPro.mainOverlay.setShown(true);
         scathaPro.achievementLogicManager.handleTunnelVisionRecoverAchievement(true);
     }
@@ -132,18 +133,21 @@ public final class ScathaProGameplayListeners
         // Scatha spawn
         if (data.worm().isScatha)
         {
-            scathaPro.alertManager.scathaSpawnAlert.play(scathaPro);
+            scathaPro.alerts.scathaSpawnAlert.play(scathaPro);
             scathaPro.secondaryStatsManager.addScathaSpawn();
 
             scathaPro.achievementLogicManager.updateScathaSpawnAchievements(data.worm());
 
             scathaPro.scathaDropsGamblingReelManager.reset();
+
+            ScathaCoordsAction coordsAction = scathaPro.config.lootSharing.partyChatScathaCoordsAction.get();
+            if (coordsAction != null) coordsAction.trigger(scathaPro, wormPos);
         }
         // Regular worm spawn
         else
         {
-            scathaPro.alertManager.regularWormSpawnAlert.play(scathaPro);
-            scathaPro.secondaryStatsManager.addRegularWormSpawn();
+            scathaPro.alerts.regularWormSpawnAlert.play(scathaPro);
+            scathaPro.secondaryStatsManager.addStonewormSpawn();
         }
 
         long now = TimeUtil.getEpochMilliseconds();
@@ -336,7 +340,7 @@ public final class ScathaProGameplayListeners
         else
         {
             scathaPro.coreManager.addRegularWormKill();
-            scathaPro.mainOverlay.updateWormKills();
+            scathaPro.mainOverlay.updateStonewormKills();
         }
 
         scathaPro.persistentData.save();
@@ -450,11 +454,7 @@ public final class ScathaProGameplayListeners
             else if (!droppedPetBefore)
             {
                 scathaPro.chatManager.sendChatMessage(Component.empty().setStyle(Style.EMPTY
-                        //? if >= 26.2 {
                         .withColor(TextColor.YELLOW)
-                        //? } else {
-                        /*.withColor(   TextColor.YELLOW)
-                        *///? }
                         .withHoverEvent(new HoverEvent.ShowText(Component.empty().withColor(TextColor.GRAY)
                             .append(Component.literal("Note:\n").withColor(TextColor.YELLOW))
                             .append(scathaPro.getModDisplayName() + " isn't able to determine whether you\n"
@@ -468,11 +468,7 @@ public final class ScathaProGameplayListeners
             else
             {
                 scathaPro.chatManager.sendChatMessage(Component.empty().setStyle(Style.EMPTY
-                        //? if >= 26.2 {
                         .withColor(TextColor.GRAY)
-                        //? } else {
-                        /*.withColor(   TextColor.GRAY)
-                        *///? }
                         .withHoverEvent(new HoverEvent.ShowText(Component.empty().withColor(TextColor.GRAY)
                             .append(Component.literal("Note:\n").withColor(TextColor.YELLOW))
                             .append("""
@@ -489,11 +485,7 @@ public final class ScathaProGameplayListeners
             {
                 scathaPro.runNextTick(() -> Screenshot.grab(scathaPro.minecraft.gameDirectory,
                     ScathaPro.MOD_NAME + "_Pet_Drop_" + net.minecraft.util.Util.getFilenameFormattedDateTime() + ".png",
-                    //? if >= 26.2 {
                     scathaPro.minecraft.gameRenderer.mainRenderTarget(),
-                    //? } else {
-                    /*scathaPro.minecraft.getMainRenderTarget(),
-                    *///? }
                     1,
                     scathaPro.chatManager::sendChatMessage
                 ));
@@ -516,6 +508,6 @@ public final class ScathaProGameplayListeners
 
     private static void onBedrockWall(ScathaPro scathaPro)
     {
-        scathaPro.alertManager.bedrockWallAlert.play(scathaPro);
+        scathaPro.alerts.bedrockWallAlert.play(scathaPro);
     }
 }

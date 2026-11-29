@@ -17,8 +17,8 @@ import org.jspecify.annotations.Nullable;
 
 public class CustomAlertMode extends AlertMode
 {
-    private static final Texture ICON_TEXTURE = Texture.scathaPro("overlay/scatha_icons/mode_custom.png", 64, 64);
-    private static final Texture ICON_OVERLAY_TEXTURE = Texture.scathaPro("overlay/scatha_icons/mode_custom_overlay.png", 64, 64);
+    private static final Texture ICON_TEXTURE = Texture.scathaPro("overlay/main/scatha_icons/mode_custom.png", 64, 64);
+    private static final Texture ICON_OVERLAY_TEXTURE = Texture.scathaPro("overlay/main/scatha_icons/mode_custom_overlay.png", 64, 64);
 
     private final ScathaPro scathaPro;
 

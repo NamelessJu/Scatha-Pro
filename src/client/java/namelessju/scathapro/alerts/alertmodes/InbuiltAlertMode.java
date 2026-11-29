@@ -15,7 +15,7 @@ public class InbuiltAlertMode extends AlertMode
     public InbuiltAlertMode(String id, String name, OverlayIconEyePositions eyePositions)
     {
         super(id, name, eyePositions);
-        this.texture = Texture.scathaPro("overlay/scatha_icons/mode_" + id + ".png", 64, 64);
+        this.texture = Texture.scathaPro("overlay/main/scatha_icons/mode_" + id + ".png", 64, 64);
     }
 
     @Override

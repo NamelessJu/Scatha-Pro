@@ -42,7 +42,7 @@ public class CrosshairOverlay
         rotationAnglesOverlay.add(pitchText = new OverlayText(font, Util.Color.WHITE, 0, 0, 1f));
         pitchText.setAlignment(OverlayElement.Alignment.CENTER);
 
-        rotationLockImage = new OverlayImage(Texture.scathaPro("lock.png", 16, 16), 0, 0, 1f);
+        rotationLockImage = new OverlayImage(Texture.scathaPro("overlay/crosshair/rotation_lock.png", 16, 16), 0, 0, 1f);
 
         scathaPro.config.miscellaneous.alternativeCrosshairLayoutEnabled.onValueChanged(_ -> updateLayout());
         DataEvent.Listener<JsonFile.PrimitiveValueWithDefault<Integer>> lockIconOffsetChangeListener = _ -> updateLayout();

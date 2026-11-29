@@ -91,6 +91,7 @@ public class KeyMappingButton extends Button.Plain
     {
         selectedButton = null;
         keyMapping.setKey(key);
+        KeyMapping.resetMapping();
         Minecraft.getInstance().options.save();
         updateKey();
     }
@@ -136,8 +137,9 @@ public class KeyMappingButton extends Button.Plain
             keyComponent = Component.literal("> ").append(keyComponent.copy().setStyle(Style.EMPTY.withColor(TextColor.WHITE).withUnderlined(true))).append(" <").withColor(TextColor.YELLOW);
         }
         setMessage(Component.empty()
+            .append("\"")
             .append(Component.translatable(keyMapping.getName()))
-            .append(" Key: ")
+            .append("\" Key: ")
             .append(keyComponent)
         );
     }

@@ -147,7 +147,7 @@ public class DetectedWorm extends DetectedEntity
     {
         if (this.scappaSound != null) return;
         this.scappaSound = scathaPro.soundManager.play(new ScathaProMovingEntitySound(
-            scathaPro, ScathaPro.getIdentifier("scappa"),
+            scathaPro, ScathaPro.identifier("scappa"),
             1f, 1f, entity, false
         ));
     }

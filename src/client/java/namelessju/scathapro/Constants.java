@@ -4,9 +4,11 @@ import com.google.common.collect.ImmutableMultimap;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
+import namelessju.scathapro.miscellaneous.data.PartyChatMessage;
 import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.miscellaneous.data.enums.WormSegmentType;
 import namelessju.scathapro.util.UnicodeSymbol;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -50,28 +52,14 @@ public final class Constants
     /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
     public static final float scathaPetBaseChanceLegendary;
 
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceRareAlpha;
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceEpicAlpha;
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceLegendaryAlpha;
-
     static
     {
         ScathaPetDropChancesCalculation prodChances = new ScathaPetDropChancesCalculation(
-            0.00_24f, 0.00_12f, 0.00_04f
+            0.00_6f, 0.00_3f, 0.00_1f
         );
         scathaPetBaseChanceRare = prodChances.rareChance;
         scathaPetBaseChanceEpic = prodChances.epicChance;
         scathaPetBaseChanceLegendary = prodChances.legendaryChance;
-
-        ScathaPetDropChancesCalculation alphaChances = new ScathaPetDropChancesCalculation(
-            0.00_6f, 0.00_3f, 0.00_1f
-        );
-        scathaPetBaseChanceRareAlpha = alphaChances.rareChance;
-        scathaPetBaseChanceEpicAlpha = alphaChances.epicChance;
-        scathaPetBaseChanceLegendaryAlpha = alphaChances.legendaryChance;
     }
 
     public static final int maxLegitPetDropsAmount = 9999;
@@ -89,7 +77,7 @@ public final class Constants
     public static float applyShurikenMagicFind(float originalMagicFind)
     {
         if (originalMagicFind < 0f) return originalMagicFind;
-        return originalMagicFind * 1.05f;
+        return originalMagicFind + 5;
     }
 
     public static final String scathaHeadTextureDefault = "ewogICJ0aW1lc3RhbXAiIDogMTYyMDQ0NTc2NDQ1MSwKICAicHJvZmlsZUlkIiA6ICJmNDY0NTcxNDNkMTU0ZmEwOTkxNjBlNGJmNzI3ZGNiOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJSZWxhcGFnbzA1IiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlL2RmMDNhZDk2MDkyZjNmNzg5OTAyNDM2NzA5Y2RmNjlkZTZiNzI3YzEyMWIzYzJkYWVmOWZmYTFjY2FlZDE4NmMiLAogICAgICAibWV0YWRhdGEiIDogewogICAgICAgICJtb2RlbCIgOiAic2xpbSIKICAgICAgfQogICAgfQogIH0KfQ==";
@@ -216,6 +204,33 @@ public final class Constants
         return Component.empty()
             .append(Component.literal("PET DROP! ").withStyle(Style.EMPTY.withColor(TextColor.GOLD).withBold(true)))
             .append(Component.literal("Scatha").setStyle(rarity.style));
+    }
+
+    public static @Nullable PartyChatMessage parsePartyChatMessage(String unformattedMessage)
+    {
+        // "Party > [Rank] PlayerName: Bla bla bla"
+        if (unformattedMessage.startsWith("Party > "))
+        {
+            int colonIndex = unformattedMessage.indexOf(':', 8);
+            if (colonIndex >= 0)
+            {
+                String name = unformattedMessage.substring(8, colonIndex);
+                int lastSpaceIndex = name.lastIndexOf(' ');
+                if (lastSpaceIndex >= 0) name = name.substring(lastSpaceIndex + 1);
+
+                return new PartyChatMessage(name, unformattedMessage.substring(colonIndex + 2));
+            }
+        }
+        return null;
+    }
+
+    public static Component generatePartyChatTestMessage(@Nullable String author, String message)
+    {
+        return Component.empty()
+            .append(Component.literal("Party ").withColor(TextColor.BLUE))
+            .append(Component.literal("> ").withColor(TextColor.DARK_GRAY))
+            .append(Component.literal(author != null ? author : Minecraft.getInstance().getGameProfile().name()).withColor(TextColor.GREEN))
+            .append(Component.literal(": " + message).withColor(TextColor.WHITE));
     }
 
 

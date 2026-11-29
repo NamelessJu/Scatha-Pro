@@ -25,6 +25,7 @@ public final class UnicodeSymbol
     public static final char mobTypeIconShielded = '\uE080';
     /** because Hypixel is still using the old MF symbol for shuriken for some reason... :) */
     public static final char shurikenTag = '\u272F';
+    public static final char locationPin = '\uE067';
 
     // Generic symbols
     public static final String clipboard = "\uD83D\uDCCB";

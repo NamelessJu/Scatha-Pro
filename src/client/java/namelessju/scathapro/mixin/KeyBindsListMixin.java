@@ -71,7 +71,7 @@ public abstract class KeyBindsListMixin extends ContainerObjectSelectionList<Key
         addEntry(new SingleWidgetEntry(Button.builder(
             Component.literal("All Key Binds..."),
             _ -> minecraft.gui.setScreen(new KeyBindsScreen(keyBindsScreen, minecraft.options))
-        ).build()));
+        ).width(200).build()));
     }
 
 

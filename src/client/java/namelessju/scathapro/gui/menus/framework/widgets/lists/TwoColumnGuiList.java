@@ -23,31 +23,51 @@ public final class TwoColumnGuiList extends ScathaProGuiList
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    public <T extends AbstractWidget> T addSingleColumn(T widget)
+    public <T extends AbstractWidget> T addFilledSingleColumn(T widget)
     {
-        widget.setSize((getRowWidth() - GAP) / 2, DEFAULT_ENTRY_CONTENT_HEIGHT);
+        widget.setRectangle((getRowWidth() - GAP) / 2, DEFAULT_ENTRY_CONTENT_HEIGHT, 0, 0);
+        addPositionedSingleColumn(widget);
+        return widget;
+    }
 
+    public void addPositionedSingleColumn(AbstractWidget... widgets)
+    {
         if (currentSingleColumnEntry == null)
         {
-            widget.setX(0);
-            currentSingleColumnEntry = new Entry(widget);
+            currentSingleColumnEntry = new Entry(widgets);
             addEntry(currentSingleColumnEntry);
         }
         else
         {
-            widget.setX(getRowWidth()/2 + GAP/2);
-            currentSingleColumnEntry.addChild(widget);
+            int startX = (getRowWidth() + GAP)/2;
+            for (AbstractWidget widget : widgets)
+            {
+                widget.setX(startX + widget.getX());
+                currentSingleColumnEntry.addChild(widget);
+            }
             currentSingleColumnEntry = null;
         }
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    public <T extends AbstractWidget> T addFilledDoubleColumn(T widget)
+    {
+        widget.setRectangle(getRowWidth(), DEFAULT_ENTRY_CONTENT_HEIGHT, 0, 0);
+        addPositionedDoubleColumn(widget);
         return widget;
     }
 
     @SuppressWarnings("UnusedReturnValue")
-    public <T extends AbstractWidget> T addDoubleColumn(T widget)
+    public void addPositionedDoubleColumn(AbstractWidget... widgets)
     {
-        addEntry(new Entry(widget));
-        widget.setRectangle(getRowWidth(), DEFAULT_ENTRY_CONTENT_HEIGHT, 0, 0);
-        return widget;
+        addEntry(new Entry(widgets));
+    }
+
+    @SuppressWarnings("UnusedReturnValue")
+    public <T extends AbstractWidget> T addFilledCentered(T widget)
+    {
+        widget.setRectangle(200, 20, 0, 0);
+        return addCentered(widget);
     }
 
     @SuppressWarnings("UnusedReturnValue")
@@ -59,13 +79,6 @@ public final class TwoColumnGuiList extends ScathaProGuiList
             screen.getFont().width(component.getVisualOrderText()), screen.getFont().lineHeight,
             component, screen.getFont()
         ));
-    }
-
-    @SuppressWarnings("UnusedReturnValue")
-    public <T extends AbstractWidget> T addCentered(T widget)
-    {
-        addEntry(new Entry(new Entry.PositionedChild(widget, getRowWidth() / 2, widget.getY(), true)));
-        return widget;
     }
 
     @Override

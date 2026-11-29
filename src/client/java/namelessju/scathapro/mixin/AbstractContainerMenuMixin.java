@@ -1,8 +1,6 @@
 package namelessju.scathapro.mixin;
 
 import namelessju.scathapro.Constants;
-import namelessju.scathapro.ScathaPro;
-import namelessju.scathapro.miscellaneous.data.enums.HypixelEnvironment;
 import namelessju.scathapro.util.TextUtil;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -28,7 +26,7 @@ public abstract class AbstractContainerMenuMixin
         method = "extractTooltip",
         at = @At(
             value = "INVOKE",
-            //? >= 26.3 {
+            //? if >= 26.3 {
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V"
             //? } else {
             /*target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"
@@ -44,8 +42,6 @@ public abstract class AbstractContainerMenuMixin
 
         Component title = ((AbstractContainerScreen<?>)(Object)this).getTitle();
         if (!Constants.isStonewormBestiary(title.getString())) return lore;
-
-        boolean isAlpha = ScathaPro.instance().hypixelContextManager.environment() == HypixelEnvironment.ALPHA;
 
         boolean chanceModified = false;
         for (Component line : lore)
@@ -65,12 +61,12 @@ public abstract class AbstractContainerMenuMixin
                 .append(TextUtil.numberToComponentOrObf(
                     switch (rarityColor)
                     {
-                        case 5592575 -> (isAlpha ? Constants.scathaPetBaseChanceRareAlpha : Constants.scathaPetBaseChanceRare) * 100f;
-                        case 11141290 -> (isAlpha ? Constants.scathaPetBaseChanceEpicAlpha : Constants.scathaPetBaseChanceEpic) * 100f;
-                        case 16755200 -> (isAlpha ? Constants.scathaPetBaseChanceLegendaryAlpha : Constants.scathaPetBaseChanceLegendary) * 100f;
+                        case 5592575 -> Constants.scathaPetBaseChanceRare * 100f;
+                        case 11141290 -> Constants.scathaPetBaseChanceEpic * 100f;
+                        case 16755200 -> Constants.scathaPetBaseChanceLegendary * 100f;
                         default -> -1;
                     },
-                    3, true, RoundingMode.HALF_UP
+                    2, true, RoundingMode.HALF_UP
                 ))
                 .append("%")
                 .append(Component.literal("*").withColor(TextColor.GRAY))

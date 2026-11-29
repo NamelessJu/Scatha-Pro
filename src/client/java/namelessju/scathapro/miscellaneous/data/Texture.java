@@ -45,6 +45,6 @@ public record Texture(Identifier identifier, int width, int height)
 
     public static Texture scathaPro(String subPath, int width, int height)
     {
-        return new Texture(ScathaPro.getIdentifier("textures/" + subPath), width, height);
+        return new Texture(ScathaPro.identifier("textures/" + subPath), width, height);
     }
 }

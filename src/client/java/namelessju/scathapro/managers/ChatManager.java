@@ -49,11 +49,7 @@ public class ChatManager
 
     public void init()
     {
-        //? if >= 26.2 {
         chatMessages = ((ChatComponentAccessor) scathaPro.minecraft.gui.hud.getChat()).getMessages();
-        //? } else {
-        /*chatMessages = ((ChatComponentAccessor) scathaPro.minecraft.gui.getChat()).getMessages();
-        *///? }
     }
 
     public List<GuiMessage> chatMessages()

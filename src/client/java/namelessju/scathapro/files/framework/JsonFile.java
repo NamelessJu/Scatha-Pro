@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 @NullMarked
+@SuppressWarnings("unused")
 public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.JsonValue> extends ScathaProFile
 {
     public final V root;
@@ -193,7 +194,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         private record ChildValue(String path, JsonValue jsonValue) {}
     }
 
-    public abstract static class ArrayValue<T> implements JsonValue, ValueEvents, Iterable<T>
+    public abstract static class ArrayValue<T> implements JsonValue, ValueWithEvents, Iterable<T>
     {
         private final ArrayList<T> list = new ArrayList<>();
 
@@ -379,7 +380,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         }
     }
 
-    public abstract static class PrimitiveValue<T, S extends PrimitiveValue<T, S>> implements JsonValue, ValueEvents
+    public abstract static class PrimitiveValue<T, S extends PrimitiveValue<T, S>> implements JsonValue, ValueWithEvents
     {
         protected final Serializer<T, JsonPrimitive> serializer;
         protected @Nullable T value = null;
@@ -391,7 +392,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
             this.serializer = serializer;
         }
 
-        public Optional<T> getOptional()
+        public Optional<@Nullable T> getOptional()
         {
             return Optional.ofNullable(value);
         }
@@ -677,7 +678,144 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         }
     }
 
-    public interface ValueEvents
+    public static class MinMaxValue<T extends Comparable<T>> implements JsonValue, ValueWithEvents
+    {
+        private final T defaultMin;
+        private final T defaultMax;
+        private final Serializer<T, JsonPrimitive> serializer;
+        private @Nullable T min;
+        private @Nullable T max;
+
+        private @Nullable DataEvent<MinMaxValue<T>> valueChangedEvent = null;
+        private @Nullable DataEvent<MinMaxValue<T>> minClampedEvent = null;
+        private @Nullable DataEvent<MinMaxValue<T>> maxClampedEvent = null;
+
+        public MinMaxValue(T defaultMin, T defaultMax, Serializer<T, JsonPrimitive> serializer)
+        {
+            if (defaultMax.compareTo(defaultMin) < 0) throw new IllegalStateException("MinMaxValue defaultMax cannot be less than defaultMin");
+            this.defaultMin = defaultMin;
+            this.defaultMax = defaultMax;
+            this.serializer = serializer;
+        }
+
+        public T min()
+        {
+            return min != null ? min : defaultMin;
+        }
+
+        public void setMin(T min)
+        {
+            this.min = min;
+            if (max().compareTo(min) < 0)
+            {
+                this.max = min;
+                if (maxClampedEvent != null) maxClampedEvent.trigger(this);
+            }
+            if (valueChangedEvent != null) valueChangedEvent.trigger(this);
+        }
+
+        public T max()
+        {
+            return max != null ? max : defaultMax;
+        }
+
+        public void setMax(T max)
+        {
+            this.max = max;
+            if (min().compareTo(max) > 0)
+            {
+                this.min = max;
+                if (minClampedEvent != null) minClampedEvent.trigger(this);
+            }
+            if (valueChangedEvent != null) valueChangedEvent.trigger(this);
+        }
+
+        @Override
+        public boolean hasValue()
+        {
+            return min != null || max != null;
+        }
+
+        @Override
+        public void reset()
+        {
+            min = null;
+            max = null;
+            if (valueChangedEvent != null) valueChangedEvent.trigger(this);
+        }
+
+        @Override
+        public void loadFromJson(@Nullable JsonElement jsonElement)
+        {
+            reset();
+            if (jsonElement instanceof JsonObject jsonObject)
+            {
+                // parse max before min so min takes priority (max clamped if necessary)
+                if (jsonObject.get("max") instanceof JsonPrimitive maxPrimitive)
+                {
+                    T value = serializer.jsonToValue(maxPrimitive);
+                    if (value != null) setMax(value);
+                }
+                if (jsonObject.get("min") instanceof JsonPrimitive minPrimitive)
+                {
+                    T value = serializer.jsonToValue(minPrimitive);
+                    if (value != null) setMin(value);
+                }
+            }
+        }
+
+        @Override
+        public JsonElement getAsJson(JsonFile<?, ?> jsonFile)
+        {
+            JsonObject object = new JsonObject();
+            if (min != null) object.add("min", serializer.valueToJson(min));
+            if (max != null) object.add("max", serializer.valueToJson(max));
+            return object;
+        }
+
+        public void onValueChanged(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            if (valueChangedEvent == null) valueChangedEvent = new DataEvent<>();
+            valueChangedEvent.addListener(listener);
+        }
+
+        public void removeOnValueChanged(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            valueChangedEvent = JsonValue.handleNullableEventRemoveListener(valueChangedEvent, listener);
+        }
+
+        public void onMinClamped(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            if (minClampedEvent == null) minClampedEvent = new DataEvent<>();
+            minClampedEvent.addListener(listener);
+        }
+
+        public void removeOnMinClamped(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            minClampedEvent = JsonValue.handleNullableEventRemoveListener(minClampedEvent, listener);
+        }
+
+        public void onMaxClamped(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            if (maxClampedEvent == null) maxClampedEvent = new DataEvent<>();
+            maxClampedEvent.addListener(listener);
+        }
+
+        public void removeOnMaxClamped(DataEvent.Listener<MinMaxValue<T>> listener)
+        {
+            maxClampedEvent = JsonValue.handleNullableEventRemoveListener(maxClampedEvent, listener);
+        }
+
+        @Override
+        public void clearAllListeners()
+        {
+            valueChangedEvent = null;
+            minClampedEvent = null;
+            maxClampedEvent = null;
+        }
+    }
+
+    public interface ValueWithEvents
     {
         void clearAllListeners();
     }

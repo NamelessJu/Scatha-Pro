@@ -4,14 +4,14 @@
             "name": "scathapro:achievements/unlock"
         }]
     },
-    
+
 
     "alert.anti_sleep": {
         "sounds": [{
             "name": "scathapro:metal_pipe_falling"
         }]
     },
-    
+
     "alert_modes.meme.bedrock_wall": {
         "sounds": [{
             "name": "scathapro:alert_modes/meme/bedrock_wall"
@@ -28,6 +28,11 @@
         }]
     },
     "alert_modes.meme.scatha_spawn": {
+        "sounds": [{
+            "name": "scathapro:alert_modes/meme/scatha_spawn"
+        }]
+    },
+    "alert_modes.meme.scatha_coords": {
         "sounds": [{
             "name": "scathapro:alert_modes/meme/scatha_spawn"
         }]
@@ -75,6 +80,11 @@
         }]
     },
     "alert_modes.anime.scatha_spawn": {
+        "sounds": [{
+            "name": "scathapro:alert_modes/anime/scatha_spawn"
+        }]
+    },
+    "alert_modes.anime.scatha_coords": {
         "sounds": [{
             "name": "scathapro:alert_modes/anime/scatha_spawn"
         }]

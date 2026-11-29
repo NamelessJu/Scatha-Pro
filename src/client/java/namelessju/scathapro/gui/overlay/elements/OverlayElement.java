@@ -1,6 +1,6 @@
 package namelessju.scathapro.gui.overlay.elements;
 
-import namelessju.scathapro.miscellaneous.data.IDisplayable;
+import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class OverlayElement
 {
-    public enum Alignment implements IDisplayable
+    public enum Alignment implements DisplayNameProvider
     {
         LEFT("Left"), CENTER("Center"), RIGHT("Right");
 
@@ -62,13 +62,13 @@ public abstract class OverlayElement
         extractRenderState(guiGraphics, deltaTracker, true, true, this.alignment);
     }
 
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, boolean positioned, boolean scaled, @Nullable Alignment alignment)
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, boolean positioned, boolean scaled, @Nullable Alignment alignmentOverride)
     {
         guiGraphics.nextStratum();
         guiGraphics.pose().pushMatrix();
         if (positioned) guiGraphics.pose().translate(x, y);
-        if (alignment == null) alignment = this.alignment;
-        switch (alignment)
+        if (alignmentOverride == null) alignmentOverride = this.alignment;
+        switch (alignmentOverride)
         {
             case CENTER:
                 guiGraphics.pose().translate(-Mth.floor((getWidth() * scale) / 2f), 0);

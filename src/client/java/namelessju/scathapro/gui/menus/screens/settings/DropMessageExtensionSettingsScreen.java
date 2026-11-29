@@ -2,14 +2,14 @@ package namelessju.scathapro.gui.menus.screens.settings;
 
 import namelessju.scathapro.Constants;
 import namelessju.scathapro.ScathaPro;
+import namelessju.scathapro.events.framework.DataEvent;
+import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.gui.menus.framework.screens.ConfigScreen;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
 import namelessju.scathapro.miscellaneous.data.enums.Rarity;
-import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -20,12 +20,37 @@ import org.jspecify.annotations.NonNull;
 public class DropMessageExtensionSettingsScreen extends ConfigScreen
 {
     private StringWidget previewWidget;
-    private CycleButton<Boolean> coloredRarityButton;
-    private CycleButton<Boolean> emphasizedRarityButton;
+
+    private final DataEvent.Listener<JsonFile.PrimitiveValueWithDefault<Boolean>> booleanChangeListener
+        = _ -> updatePreview();
+    private final DataEvent.Listener<JsonFile.PrimitiveValueNullable<DropMessageRarityMode>> rarityModeChangeListener
+        = _ -> updatePreview();
+    private final DataEvent.Listener<JsonFile.PrimitiveValueNullable<DropMessageStatMode>> statModeChangeListener
+        = _ -> updatePreview();
 
     public DropMessageExtensionSettingsScreen(ScathaPro scathaPro, Screen parentScreen)
     {
         super(scathaPro, "Drop Message Extension Settings", parentScreen);
+
+        config.miscellaneous.dropMessageRarityMode.onValueChanged(rarityModeChangeListener);
+        config.miscellaneous.dropMessageRarityColored.onValueChanged(booleanChangeListener);
+        config.miscellaneous.dropMessageRarityUppercase.onValueChanged(booleanChangeListener);
+        config.miscellaneous.dropMessageMagicFindMode.onValueChanged(statModeChangeListener);
+        config.miscellaneous.dropMessagePetLuckMode.onValueChanged(statModeChangeListener);
+        config.miscellaneous.dropMessageEmfMode.onValueChanged(statModeChangeListener);
+    }
+
+    @Override
+    public void onClose()
+    {
+        super.onClose();
+
+        config.miscellaneous.dropMessageRarityMode.removeOnValueChanged(rarityModeChangeListener);
+        config.miscellaneous.dropMessageRarityColored.removeOnValueChanged(booleanChangeListener);
+        config.miscellaneous.dropMessageRarityUppercase.removeOnValueChanged(booleanChangeListener);
+        config.miscellaneous.dropMessageMagicFindMode.removeOnValueChanged(statModeChangeListener);
+        config.miscellaneous.dropMessagePetLuckMode.removeOnValueChanged(statModeChangeListener);
+        config.miscellaneous.dropMessageEmfMode.removeOnValueChanged(statModeChangeListener);
     }
 
     @Override
@@ -34,8 +59,6 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
         addTitleHeader();
 
         GridBuilder gridBuilder = new GridBuilder();
-
-
         previewWidget = gridBuilder.addFullWidth(new StringWidget(Component.empty(), font)
             .setMaxWidth(GridBuilder.WIDTH, StringWidget.TextOverflow.SCROLLING));
         gridBuilder.addFullWidth(new MultiLineTextWidget(
@@ -43,60 +66,25 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
                 .withColor(TextColor.GRAY),
             font
         ).setCentered(true));
-
         gridBuilder.addGap();
-
-        gridBuilder.addFullWidth(nullableEnumCycleButton(
-            DropMessageRarityMode.class, "Add Scatha Rarity Text",
-            config.miscellaneous.dropMessageRarityMode, null, null,
-            (_, _) -> {
-                updatePreview();
-                updateRaritySettingButtons();
-            }
-        ));
-        coloredRarityButton = gridBuilder.addSingleCell(booleanConfigButton(
-            "Colored Rarity", config.miscellaneous.dropMessageRarityColored,
-            null, (_, _) -> updatePreview()
-        ));
-        emphasizedRarityButton = gridBuilder.addSingleCell(booleanConfigButton(
-            "Emphasized Rarity", config.miscellaneous.dropMessageRarityUppercase,
-            null, (_, _) -> updatePreview()
-        ));
-
+        gridBuilder.addFullWidth(settingWidgets.petDropMessageExtensionAddRarity.build());
+        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionColoredRarity.build());
+        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionEmphasizedRarity.build());
         gridBuilder.addGap();
-
-        gridBuilder.addSingleCell(nullableEnumCycleButton(
-            DropMessageStatMode.class, "Add Magic Find",
-            config.miscellaneous.dropMessageMagicFindMode, null, null,
-            (_, _) -> updatePreview()
-        ));
-        gridBuilder.addSingleCell(nullableEnumCycleButton(
-            DropMessageStatMode.class, "Add Pet Luck",
-            config.miscellaneous.dropMessagePetLuckMode, null, null,
-            (_, _) -> updatePreview()
-        ));
-        gridBuilder.addFullWidth(nullableEnumCycleButton(
-            DropMessageStatMode.class, "Add Effective Magic Find",
-            config.miscellaneous.dropMessageEmfMode, null,
-            _ -> Tooltip.create(
-                Component.literal("EMF (\"Effective Magic Find\"):\nMagic Find + Pet Luck combined")
-                    .withColor(TextColor.GRAY)
-            ),
-            (_, _) -> updatePreview()
-        ));
-
-
-        gridBuilder.addToContent(layout);
+        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionMagicFindMode.build());
+        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionPetLuckMode.build());
+        gridBuilder.addFullWidth(settingWidgets.petDropMessageExtensionEMFMode.build());
+        gridBuilder.applyToLayout(layout);
 
         addDoneButtonFooter();
 
-
         updatePreview();
-        updateRaritySettingButtons();
     }
 
     private void updatePreview()
     {
+        if (previewWidget == null) return;
+
         Component petDropMessage = Constants.generatePetDropMessage(Rarity.EPIC);
         previewWidget.setMessage(
             scathaPro.chatManager.extendPetDropMessage(
@@ -105,29 +93,5 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
             )
         );
         getLayout().arrangeElements();
-    }
-
-    private void updateRaritySettingButtons()
-    {
-        if (config.miscellaneous.dropMessageRarityMode.get() != null)
-        {
-            coloredRarityButton.active = true;
-            coloredRarityButton.setTooltip(null);
-
-            emphasizedRarityButton.active = true;
-            emphasizedRarityButton.setTooltip(null);
-        }
-        else
-        {
-            Tooltip tooltip = Tooltip.create(
-                Component.literal("Applies only when the rarity text is added").withColor(TextColor.YELLOW)
-            );
-
-            coloredRarityButton.active = false;
-            coloredRarityButton.setTooltip(tooltip);
-
-            emphasizedRarityButton.active = false;
-            emphasizedRarityButton.setTooltip(tooltip);
-        }
     }
 }

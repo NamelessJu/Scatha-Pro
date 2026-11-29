@@ -143,7 +143,7 @@ public abstract class ScathaProLayoutScreen extends ScathaProScreen
             return grid;
         }
 
-        public void addToContent(HeaderAndFooterLayout layout)
+        public void applyToLayout(HeaderAndFooterLayout layout)
         {
             layout.addToContents(grid);
         }
@@ -154,7 +154,7 @@ public abstract class ScathaProLayoutScreen extends ScathaProScreen
 
             currentIndex += columnSpan;
 
-            LayoutSettings.LayoutSettingsImpl layout = (layoutSettings != null ? layoutSettings : grid.defaultCellSetting()).getExposed();
+            LayoutSettings.LayoutSettingsImpl layout = (layoutSettings != null ? layoutSettings : grid.newCellSettings()).getExposed();
             if (currentGap > 0)
             {
                 layout = layout.copy().paddingTop(currentGap - layout.paddingBottom);
@@ -199,7 +199,7 @@ public abstract class ScathaProLayoutScreen extends ScathaProScreen
 
         public <T extends LayoutElement> T addSingleCell(T layoutElement, boolean overrideWidth, boolean overrideHeight)
         {
-            LayoutSettings.LayoutSettingsImpl layout = grid.defaultCellSetting().getExposed();
+            LayoutSettings.LayoutSettingsImpl layout = grid.newCellSettings().getExposed();
             if (layoutElement instanceof AbstractWidget widget)
             {
                 if (overrideWidth) widget.setWidth((WIDTH - (columns - 1) * (layout.paddingRight + layout.paddingLeft)) / columns);
@@ -228,10 +228,20 @@ public abstract class ScathaProLayoutScreen extends ScathaProScreen
             return addElement(layoutElement, columns, null);
         }
 
+        public <T extends LayoutElement> T addCentered(T layoutElement)
+        {
+            if (layoutElement instanceof AbstractWidget widget)
+            {
+                widget.setWidth(200);
+            }
+            return addElement(layoutElement, columns, grid.newCellSettings().alignHorizontallyCenter());
+        }
+
         public void addTitle(Component component, Font font)
         {
             component = ScathaProScreen.sectionHeaderStyle(component);
             int heightToPad = 20 - font.lineHeight;
+            LayoutSettings layoutSettings = grid.newCellSettings();
             addElement(
                 new StringWidget(
                     0, 0,
@@ -239,9 +249,9 @@ public abstract class ScathaProLayoutScreen extends ScathaProScreen
                     component, font
                 ),
                 columns,
-                grid.newCellSettings().alignHorizontallyCenter()
-                    .paddingTop((heightToPad + 1) / 2 + grid.defaultCellSetting().getExposed().paddingTop)
-                    .paddingBottom(heightToPad / 2 + grid.defaultCellSetting().getExposed().paddingBottom)
+                layoutSettings.alignHorizontallyCenter()
+                    .paddingTop((heightToPad + 1) / 2 + layoutSettings.getExposed().paddingTop)
+                    .paddingBottom(heightToPad / 2 + layoutSettings.getExposed().paddingBottom)
             );
         }
 

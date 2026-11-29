@@ -6,10 +6,9 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class ValueListSlider<T> extends ScathaProSlider<T>
+public class ValueListSlider<T> extends ScathaProSlider<T, ValueListSlider<T>>
 {
     private final T[] values;
 
@@ -20,12 +19,18 @@ public class ValueListSlider<T> extends ScathaProSlider<T>
         @NotNull Function<T, Component> valueComponentProvider,
         @NotNull T[] values,
         @NotNull T initialValue,
-        @NotNull Consumer<T> onValueChanged
+        @NotNull ValueChangeListener<T, ValueListSlider<T>> valueChangeListener
     )
     {
-        super(x, y, width, height, name, valueComponentProvider, onValueChanged);
+        super(x, y, width, height, name, valueComponentProvider, valueChangeListener);
         this.values = values;
         setMappedValue(initialValue);
+    }
+
+    @Override
+    protected ValueListSlider<T> self()
+    {
+        return this;
     }
 
     @Override

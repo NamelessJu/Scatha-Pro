@@ -32,6 +32,7 @@ public class HypixelContextManager
     private boolean isOnSkyBlock = false;
     private @Nullable SkyBlockArea skyBlockArea = null;
     private @Nullable UUID profileId;
+    public boolean isInParty = false;
 
     private short profileIdCommandTickTimer = 0;
     private byte profileIdSuggestMessagesToIgnore = 0;

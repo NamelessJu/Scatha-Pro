@@ -2,17 +2,15 @@ package namelessju.scathapro.gui.menus.screens.backups;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.gui.menus.framework.screens.ConfigScreen;
+import namelessju.scathapro.gui.menus.framework.screens.InfoMessageScreen;
 import namelessju.scathapro.gui.menus.framework.widgets.BetterStringWidget;
 import namelessju.scathapro.gui.menus.framework.widgets.lists.ScathaProGuiList;
-import namelessju.scathapro.gui.menus.framework.widgets.sliders.IntegerSlider;
-import namelessju.scathapro.gui.menus.screens.InfoMessageScreen;
 import namelessju.scathapro.managers.BackupManager;
 import namelessju.scathapro.util.FileUtil;
 import namelessju.scathapro.util.TimeUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -46,24 +44,8 @@ public class BackupsScreen extends ConfigScreen
     protected void initLayout(@NonNull HeaderAndFooterLayout layout)
     {
         addTitleHeader(
-            booleanConfigButton("Automatic Backups", scathaPro.config.miscellaneous.automaticBackupsEnabled,
-                    _ -> Tooltip.create(
-                        Component.literal("Creates a full backup of this mod's save files when a new version is installed")
-                            .withColor(TextColor.GRAY)
-                    ), null
-                ),
-            new IntegerSlider(
-                    0, 0, 150, 20,
-                    Component.literal("Max. Full Backups"),
-                    2, 25, config.miscellaneous.fullBackupsLimit.get(),
-                    value -> config.miscellaneous.fullBackupsLimit.set(value > 2 ? value : 0)
-                )
-                .setValueComponentSupplier(
-                    integer -> integer > 2 ? IntegerSlider.COMPONENT_SUPPLIER.apply(integer) : Component.literal("No Limit")
-                )
-                .setTooltip(Component.literal("Deletes the oldest full backup(s) once the total amount of full backups exceeds this limit\n"
-                        + "(Changing this setting doesn't immediately trigger deletions, it takes effect whenever the next full backup is made)")
-                .withColor(TextColor.GRAY))
+            settingWidgets.automaticBackups.build(),
+            settingWidgets.maxFullBackups.build()
         );
 
         List list = new List(minecraft, layout);
@@ -255,7 +237,7 @@ public class BackupsScreen extends ConfigScreen
             );
             if (backupType != null)
             {
-                typeText.setTooltip(Tooltip.create(Component.literal(backupType.tooltip).withColor(TextColor.GRAY)));
+                typeText.setTooltip(tooltip(backupType.tooltip));
             }
             addPositionedChild(
                 3, ScathaProGuiList.DEFAULT_ENTRY_CONTENT_HEIGHT / 2 + 1,

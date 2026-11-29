@@ -55,7 +55,7 @@ public class AchievementLogicManager
 
     public void updateKillsAchievements(boolean allowUnlock)
     {
-        int lobbyWormKills = scathaPro.secondaryStatsManager.perLobbyStats.getRegularWormKills()
+        int lobbyWormKills = scathaPro.secondaryStatsManager.perLobbyStats.getStonewormKills()
             + scathaPro.secondaryStatsManager.perLobbyStats.getScathaKills();
         Achievement.lobby_kills_1.setProgress(lobbyWormKills, allowUnlock);
         Achievement.lobby_kills_2.setProgress(lobbyWormKills, allowUnlock);
@@ -69,7 +69,7 @@ public class AchievementLogicManager
     public void updateTotalKillsAchievements(boolean allowUnlock)
     {
         int highestWormKills = Math.max(
-            scathaPro.secondaryStatsManager.perSessionStats.getRegularWormKills()
+            scathaPro.secondaryStatsManager.perSessionStats.getStonewormKills()
                 + scathaPro.secondaryStatsManager.perSessionStats.getScathaKills(),
             scathaPro.getProfileData().stonewormKills.get() + scathaPro.getProfileData().scathaKills.get()
         );
@@ -96,7 +96,7 @@ public class AchievementLogicManager
 
     public void updateKillsTodayAchievements(boolean allowUnlock)
     {
-        int totalWormKillsToday = scathaPro.secondaryStatsManager.perDayStats.getRegularWormKills()
+        int totalWormKillsToday = scathaPro.secondaryStatsManager.perDayStats.getStonewormKills()
             + scathaPro.secondaryStatsManager.perDayStats.getScathaKills();
         Achievement.day_kills_1.setProgress(totalWormKillsToday, allowUnlock);
         Achievement.day_kills_2.setProgress(totalWormKillsToday, allowUnlock);

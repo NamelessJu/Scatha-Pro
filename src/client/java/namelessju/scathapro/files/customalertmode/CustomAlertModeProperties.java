@@ -80,7 +80,7 @@ public class CustomAlertModeProperties extends ObjectRootJsonFile<CustomAlertMod
 
             for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet())
             {
-                Alert alert = scathaPro.alertManager.getAlertById(entry.getKey());
+                Alert alert = scathaPro.alerts.getAlertById(entry.getKey());
                 if (alert == null)
                 {
                     ScathaPro.LOGGER.error("Encountered alert with unknown ID {} in custom alert mode properties file \"{}\"", entry.getKey(), getFile());

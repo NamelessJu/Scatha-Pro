@@ -1,9 +1,9 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.IDisplayable;
+import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum DropMessageRarityMode implements IDisplayable
+public enum DropMessageRarityMode implements DisplayNameProvider
 {
     SUFFIX("Suffix", false, true),
     PREFIX("Prefix", true, true),

@@ -4,10 +4,12 @@ import namelessju.scathapro.Constants;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.achievements.Achievement;
 import namelessju.scathapro.files.PersistentData;
+import namelessju.scathapro.miscellaneous.data.PartyChatMessage;
 import namelessju.scathapro.miscellaneous.data.enums.WitchesStew;
 import namelessju.scathapro.util.SkyBlockItemUtil;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -18,6 +20,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -172,6 +175,41 @@ public class ChatParser
         {
             Achievement.scatha_in_a_bottle.unlock();
             return;
+        }
+
+        if (scathaPro.config.lootSharing.partyChatScathaCoordsWaypointEnabled.get()
+            || scathaPro.config.alerts.scathaCoordsAlertEnabled.get())
+        {
+            PartyChatMessage partyChatMessage = Constants.parsePartyChatMessage(unformattedText);
+            if (partyChatMessage != null
+                && !partyChatMessage.author().equalsIgnoreCase(scathaPro.minecraft.getGameProfile().name()))
+            {
+                int index = partyChatMessage.message().toLowerCase(Locale.ROOT).indexOf("scatha:");
+                if (index >= 0)
+                {
+                    String[] components = partyChatMessage.message().substring(index + 7).trim().split(" +", 4);
+                    if (components.length >= 3)
+                    {
+                        Float x = TextUtil.parseFloat(components[0]);
+                        Float y = TextUtil.parseFloat(components[1]);
+                        Float z = TextUtil.parseFloat(components[2]);
+                        if (x != null && y != null && z != null)
+                        {
+                            scathaPro.runNextTick(() -> {
+                                BlockPos pos = new BlockPos(x.intValue(), y.intValue(), z.intValue());
+                                if (scathaPro.config.lootSharing.partyChatScathaCoordsWaypointEnabled.get())
+                                {
+                                    scathaPro.waypointsManager.showScathaPosition(pos);
+                                }
+                                scathaPro.alerts.scathaCoordsAlert.play(scathaPro,
+                                    Component.literal(pos.getX() + " " + pos.getY() + " " + pos.getZ()).withColor(TextColor.GRAY)
+                                );
+                            });
+                            return;
+                        }
+                    }
+                }
+            }
         }
 
         parseTunnelVisionMessages(unformattedText);

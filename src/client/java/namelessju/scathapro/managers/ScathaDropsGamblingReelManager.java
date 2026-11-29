@@ -32,7 +32,7 @@ public class ScathaDropsGamblingReelManager
     private static final int SLOT_GAP = 10;
     private static final int Y_OFFSET = 20;
 
-    private static final Identifier BAR_TEXTURE = ScathaPro.getIdentifier("textures/gambling_reel/bar.png");
+    private static final Identifier BAR_TEXTURE = ScathaPro.identifier("textures/gambling_reel/bar.png");
 
 
     private final ScathaPro scathaPro;
@@ -82,8 +82,8 @@ public class ScathaDropsGamblingReelManager
     public void startRolling()
     {
         animationDuration = Util.random.nextInt(
-            scathaPro.config.miscellaneous.dropsGamblingReelAnimationTicksMin.get(),
-            scathaPro.config.miscellaneous.dropsGamblingReelAnimationTicksMax.get() + 1
+            scathaPro.config.miscellaneous.dropsGamblingReelAnimationTicks.min(),
+            scathaPro.config.miscellaneous.dropsGamblingReelAnimationTicks.max() + 1
         );
         animationTicksLeft = animationDuration;
         randomOffset = scathaPro.config.miscellaneous.dropsGamblingReelApplyRandomOffset.get()
@@ -362,11 +362,11 @@ public class ScathaDropsGamblingReelManager
     {
         GEMSTONES(15,
             new CachedComponentProvider(Component.literal("Gemstones").withColor(TextColor.WHITE)),
-            new CachedTextureProvider(ScathaPro.getIdentifier("textures/gambling_reel/gemstones.png"), 256, 256, 1f)
+            new CachedTextureProvider(ScathaPro.identifier("textures/gambling_reel/gemstones.png"), 256, 256, 1f)
         ),
         BLOCK_BRAN(10,
             new CachedComponentProvider(Component.literal("Dwarven O's Block Bran").withColor(TextColor.GREEN)),
-            new CachedTextureProvider(ScathaPro.getIdentifier("textures/generic/block_bran.png"), 256, 256, 0.82f)
+            new CachedTextureProvider(ScathaPro.identifier("textures/generic/block_bran.png"), 256, 256, 0.82f)
         ),
         SCATHA_RARE(0,
             new ScathaPetComponentProvider(Component.literal("Rare").withColor(TextColor.BLUE)),
@@ -481,11 +481,11 @@ public class ScathaDropsGamblingReelManager
 
         private record ScathaPetTextureProvider(Identifier identifier) implements TextureProvider
         {
-            private static final Identifier HIDDEN_RARITY_IDENTIFIER = ScathaPro.getIdentifier("textures/generic/scatha_pet.png");
+            private static final Identifier HIDDEN_RARITY_IDENTIFIER = ScathaPro.identifier("textures/generic/scatha_pet.png");
 
             public ScathaPetTextureProvider(String texturePathRarityName)
             {
-                this(ScathaPro.getIdentifier("textures/generic/scatha_pet_" + texturePathRarityName + ".png"));
+                this(ScathaPro.identifier("textures/generic/scatha_pet_" + texturePathRarityName + ".png"));
             }
 
             @Override

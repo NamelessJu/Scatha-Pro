@@ -165,10 +165,10 @@ public class AchievementManager
         {
             if (isLastUnlockSoundPlaying) scathaPro.soundManager.stop(lastUnlockSound);
             if (isRepeated) lastUnlockSound = scathaPro.soundManager.playAsScathaProSound(
-                ScathaPro.getIdentifier("achievements.unlock"),
+                ScathaPro.identifier("achievements.unlock"),
                 0.85f, 1.259921f
             );
-            else lastUnlockSound = achievement.type.getUnlockSound().playAsScathaProSound(scathaPro.soundManager);
+            else lastUnlockSound = achievement.getUnlockSound().playAsScathaProSound(scathaPro.soundManager);
         }
         lastUnlockedAchievementType = achievement.type;
     }

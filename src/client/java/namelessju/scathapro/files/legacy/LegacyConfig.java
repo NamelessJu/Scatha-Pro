@@ -6,6 +6,7 @@ import namelessju.scathapro.files.Config;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.files.framework.ReadOnlyFile;
 import namelessju.scathapro.gui.overlay.elements.OverlayElement;
+import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
 import namelessju.scathapro.miscellaneous.data.enums.ChatCopyButtonMode;
 import namelessju.scathapro.miscellaneous.data.enums.ChatPrefixType;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
@@ -120,14 +121,22 @@ public class LegacyConfig extends ReadOnlyFile
         mappings.put("alerts/goblinSpawn", new BooleanMapper(config.alerts.goblinSpawnAlertEnabled));
         mappings.put("alerts/jerrySpawn", new BooleanMapper(config.alerts.jerrySpawnAlertEnabled));
         mappings.put("alerts/antisleep/enabled", new BooleanMapper(config.alerts.antiSleepAlertEnabled));
-        mappings.put("alerts/antisleep/intervalMin", new IntMapper(config.alerts.antiSleepAlertIntervalMin));
-        mappings.put("alerts/antisleep/intervalMax", new IntMapper(config.alerts.antiSleepAlertIntervalMax));
+        mappings.put("alerts/antisleep/intervalMin", oldValueString -> {
+            try { config.alerts.antiSleepAlertIntervalMinutes.setMin(Integer.parseInt(oldValueString)); }
+            catch (NumberFormatException ignored) {}
+        });
+        mappings.put("alerts/antisleep/intervalMax", oldValueString -> {
+            try { config.alerts.antiSleepAlertIntervalMinutes.setMax(Integer.parseInt(oldValueString)); }
+            catch (NumberFormatException ignored) {}
+        });
 
         mappings.put("achievements/listPreOpenCategories", new BooleanMapper(config.achievements.listPreOpenCategories));
         mappings.put("achievements/playAchievementAlerts", new BooleanMapper(config.achievements.playAlerts));
         mappings.put("achievements/playRepeatAchievementAlerts", new BooleanMapper(config.achievements.playRepeatAlerts));
         mappings.put("achievements/bonusAchievementsShown", new BooleanMapper(config.achievements.listShowBonusAchievements));
-        mappings.put("achievements/hideUnlockedAchievements", new BooleanMapper(config.achievements.listHideUnlockedAchievements));
+        mappings.put("achievements/hideUnlockedAchievements", new EnumMapper<>(config.achievements.listFilter,
+            enumMappings -> enumMappings.put("true", AchievementsListFilter.LOCKED)
+        ));
         mappings.put("achievements/repeatCountsShown", new BooleanMapper(config.achievements.listShowRepeatCounts));
 
         mappings.put("other/shortChatPrefix", new EnumMapper<>(config.miscellaneous.chatPrefixType, enumMappings -> {

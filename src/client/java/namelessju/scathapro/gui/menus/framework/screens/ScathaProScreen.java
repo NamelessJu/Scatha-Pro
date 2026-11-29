@@ -2,9 +2,11 @@ package namelessju.scathapro.gui.menus.framework.screens;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.gui.menus.framework.widgets.KeyMappingButton;
+import namelessju.scathapro.util.TextUtil;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -93,7 +95,7 @@ public abstract class ScathaProScreen extends Screen
         return label;
     }
 
-    private static final CycleButton.ValueListSupplier<Boolean> BOOLEAN_VALUES_SUPPLIER = CycleButton.ValueListSupplier.create(List.of(true, false));
+    public static final CycleButton.ValueListSupplier<Boolean> BOOLEAN_VALUES_SUPPLIER = CycleButton.ValueListSupplier.create(List.of(true, false));
     public static CycleButton.Builder<Boolean> booleanButtonBuilder(boolean initialValue)
     {
         return CycleButton.builder(
@@ -121,6 +123,16 @@ public abstract class ScathaProScreen extends Screen
     public Button doneButton(Component component, int width)
     {
         return Button.builder(component, _ -> onClose()).width(width).build();
+    }
+
+    public Tooltip tooltip(String text)
+    {
+        return TextUtil.tooltip(scathaPro, text);
+    }
+
+    public Tooltip tooltip(Component component)
+    {
+        return TextUtil.tooltip(scathaPro, component);
     }
 
     public static <T> Collection<Optional<T>> getNullableOptions(T[] options)

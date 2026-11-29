@@ -109,7 +109,7 @@ public class WormBestiaryParser extends ContainerScreenParser
                 {
                     profileData.stonewormKills.set(kills);
                     scathaPro.persistentData.save();
-                    scathaPro.mainOverlay.updateWormKills();
+                    scathaPro.mainOverlay.updateStonewormKills();
 
                     scathaPro.chatManager.sendValueUpdatedMessage(
                         "saved Stoneworm kills from bestiary", currentRegularWormKills, kills

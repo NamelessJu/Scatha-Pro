@@ -13,6 +13,7 @@ import namelessju.scathapro.alerts.alertmodes.AlertModeManager;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.files.framework.ObjectRootJsonFile;
 import namelessju.scathapro.gui.overlay.elements.OverlayElement;
+import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
 import namelessju.scathapro.miscellaneous.data.enums.ChatCopyButtonMode;
 import namelessju.scathapro.miscellaneous.data.enums.ChatPrefixType;
 import namelessju.scathapro.miscellaneous.data.enums.DateFormat;
@@ -20,6 +21,7 @@ import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
 import namelessju.scathapro.miscellaneous.data.enums.MaxGamblingReelFakeScathaRarity;
 import namelessju.scathapro.miscellaneous.data.enums.OldLobbyAlertTriggerMode;
+import namelessju.scathapro.miscellaneous.data.enums.ScathaCoordsAction;
 import namelessju.scathapro.miscellaneous.data.enums.SecondaryWormStatsType;
 import namelessju.scathapro.miscellaneous.data.enums.TimeFormat;
 import namelessju.scathapro.util.JsonUtil;
@@ -31,20 +33,6 @@ import java.util.UUID;
 
 public class Config extends ObjectRootJsonFile<Config>
 {
-    public Config(ScathaPro scathaPro)
-    {
-        super(scathaPro, scathaPro.getSaveDirectoryPath().resolve("configV2.json").toFile(), true);
-        this.savesDefaultValues = true;
-        this.postLoadConsumer = new ConfigUpdater(scathaPro);
-    }
-
-    @Override
-    protected @NonNull Config self()
-    {
-        return this;
-    }
-
-
     public final PrimitiveValueNullable<Integer> version = root.addPrimitiveNullable("version", INTEGER_SERIALIZER);
 
     //=========//
@@ -145,6 +133,8 @@ public class Config extends ObjectRootJsonFile<Config>
             = addBoolean("alertTypes.wormSpawnAlert.enabled", true);
         public final BooleanValue scathaSpawnAlertEnabled
             = addBoolean("alertTypes.scathaSpawnAlert.enabled", true);
+        public final BooleanValue scathaCoordsAlertEnabled
+            = addBoolean("alertTypes.scathaCoordsAlert.enabled", true);
         public final BooleanValue scathaPetDropAlertEnabled
             = addBoolean("alertTypes.scathaPetDropAlert.enabled", true);
         public final BooleanValue highHeatAlertEnabled
@@ -159,10 +149,8 @@ public class Config extends ObjectRootJsonFile<Config>
             = addBoolean("alertTypes.jerrySpawnAlert.enabled", true);
         public final BooleanValue antiSleepAlertEnabled
             = addBoolean("alertTypes.antiSleepAlert.enabled", false);
-        public final PrimitiveValueWithDefault<Integer> antiSleepAlertIntervalMin
-            = addPrimitiveWithDefault("alertTypes.antiSleepAlert.intervalMin", INTEGER_SERIALIZER, 3);
-        public final PrimitiveValueWithDefault<Integer> antiSleepAlertIntervalMax
-            = addPrimitiveWithDefault("alertTypes.antiSleepAlert.intervalMax", INTEGER_SERIALIZER, 10);
+        public final MinMaxValue<Integer> antiSleepAlertIntervalMinutes
+            = addValue("alertTypes.antiSleepAlert.intervalMinutes", new MinMaxValue<>(3, 10, INTEGER_SERIALIZER));
     }
 
     //==========//
@@ -186,9 +174,17 @@ public class Config extends ObjectRootJsonFile<Config>
     {
         public final BooleanValue playAlerts = addBoolean("playAlerts", true);
         public final BooleanValue playRepeatAlerts = addBoolean("playRepeatAlerts", true);
+        public final PrimitiveValueNullable<Float> pinsOverlayPositionX = addPrimitiveNullable("pins.overlayPositionX", FLOAT_SERIALIZER);
+        public final PrimitiveValueNullable<Float> pinsOverlayPositionY = addPrimitiveNullable("pins.overlayPositionY", FLOAT_SERIALIZER);
+        public final PrimitiveValueWithDefault<Float> pinsOverlayScale = addPrimitiveWithDefault("pins.overlayScale", FLOAT_SERIALIZER, 1f);
+        public final PrimitiveValueWithDefault<Integer> pinsTextCycleNameSeconds
+            = addPrimitiveWithDefault("pins.textCycle.nameSeconds", INTEGER_SERIALIZER, 2);
+        public final PrimitiveValueWithDefault<Integer> pinsTextCycleDescriptionSeconds
+            = addPrimitiveWithDefault("pins.textCycle.descriptionSeconds", INTEGER_SERIALIZER, 3);
+        public final PrimitiveValueWithDefault<AchievementsListFilter> listFilter
+            = addPrimitiveWithDefault("listFilter", new EnumSerializer<>(AchievementsListFilter.class), AchievementsListFilter.ALL);
         public final BooleanValue listPreOpenCategories = addBoolean("listPreOpenCategories", false);
         public final BooleanValue listShowBonusAchievements = addBoolean("listShowBonusAchievements", false);
-        public final BooleanValue listHideUnlockedAchievements = addBoolean("listHideUnlockedAchievements", false);
         public final BooleanValue listShowRepeatCounts = addBoolean("listShowRepeatCounts", true);
     }
 
@@ -222,10 +218,32 @@ public class Config extends ObjectRootJsonFile<Config>
         public final BooleanValue showLifetimeLeft = addBoolean("showLifetimeLeft", true);
 
         // Textures
-        public final BooleanValue revertRegularWormTexture = addBoolean("revertRegularWormTexture", false);
+        public final BooleanValue revertStonewormTexture = addBoolean("revertRegularWormTexture", false);
         public final ResolvableProfileValue regularWormPlayerHeadProfile = addValue("regularWormPlayerHeadProfile", new ResolvableProfileValue());
         public final ResolvableProfileValue scathaPlayerHeadProfile = addValue("scathaPlayerHeadProfile", new ResolvableProfileValue());
         public final BooleanValue seasonalWormTexturesEnabled = addBoolean("seasonalWormTexturesEnabled", true);
+    }
+
+    //==============//
+    // Loot Sharing //
+    //==============//
+    public final LootSharingSettings lootSharing = root.addValue("lootSharing", new LootSharingSettings());
+    public static class LootSharingSettings extends ObjectValue
+    {
+        public final PrimitiveValueNullable<ScathaCoordsAction> partyChatScathaCoordsAction
+            = addPrimitiveNullable("partyChatScathaCoordsAction", new EnumSerializer<>(ScathaCoordsAction.class));
+        public final BooleanValue partyChatScathaCoordsWaypointEnabled
+            = addBoolean("partyChatScathaCoordsWaypointEnabled", true);
+    }
+
+    //===========//
+    // Waypoints //
+    //===========//
+    public final WaypointSettings waypoints = root.addValue("waypoints", new WaypointSettings());
+    public static class WaypointSettings extends ObjectValue
+    {
+        public final PrimitiveValueWithDefault<Float> scale = addPrimitiveWithDefault("scale", FLOAT_SERIALIZER, 1f);
+        public final BooleanValue removeReachedMarkedLocation = addBoolean("removeReachedMarkedLocation", true);
     }
 
     //===============//
@@ -281,8 +299,8 @@ public class Config extends ObjectRootJsonFile<Config>
             = addPrimitiveNullable("dropMessageExtension.stats.addEffectiveMagicFind", new EnumSerializer<>(DropMessageStatMode.class));
         // Scatha Drops Gambling Reel
         public final BooleanValue dropsGamblingReelEnabled = addBoolean("scathaDropsSlotMachine.enabled", false);
-        public final PrimitiveValueWithDefault<Integer> dropsGamblingReelAnimationTicksMin = addPrimitiveWithDefault("scathaDropsSlotMachine.animationDurationTicksMin", INTEGER_SERIALIZER, 120);
-        public final PrimitiveValueWithDefault<Integer> dropsGamblingReelAnimationTicksMax = addPrimitiveWithDefault("scathaDropsSlotMachine.animationDurationTicksMax", INTEGER_SERIALIZER, 120);
+        public final MinMaxValue<Integer> dropsGamblingReelAnimationTicks
+            = addValue("scathaDropsSlotMachine.animationDurationTicks", new MinMaxValue<>(120, 120, INTEGER_SERIALIZER));
         public final PrimitiveValueWithDefault<Float> dropsGamblingReelScaleMultiplier = addPrimitiveWithDefault("scathaDropsSlotMachine.scaleMultiplier", FLOAT_SERIALIZER, 1f);
         public final PrimitiveValueWithDefault<MaxGamblingReelFakeScathaRarity> dropsGamblingReelMaxFakeScathaRarity
             = addPrimitiveWithDefault("scathaDropsSlotMachine.maxFakeScathaRarity", new EnumSerializer<>(MaxGamblingReelFakeScathaRarity.class), MaxGamblingReelFakeScathaRarity.LEGENDARY);
@@ -321,6 +339,18 @@ public class Config extends ObjectRootJsonFile<Config>
         }
     }
 
+    public Config(ScathaPro scathaPro)
+    {
+        super(scathaPro, scathaPro.getSaveDirectoryPath().resolve("configV2.json").toFile(), true);
+        this.savesDefaultValues = true;
+        this.postLoadConsumer = new ConfigUpdater(scathaPro);
+    }
+
+    @Override
+    protected @NonNull Config self()
+    {
+        return this;
+    }
 
 
     public static final class ResolvableProfileValue implements JsonValue

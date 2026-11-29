@@ -5,6 +5,7 @@ import namelessju.scathapro.miscellaneous.data.enums.HypixelEnvironment;
 import namelessju.scathapro.miscellaneous.data.enums.SkyBlockArea;
 import net.hypixel.modapi.HypixelModAPI;
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundHelloPacket;
+import net.hypixel.modapi.packet.impl.clientbound.ClientboundPartyInfoPacket;
 import net.hypixel.modapi.packet.impl.clientbound.event.ClientboundLocationPacket;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -55,6 +56,10 @@ public class HypixelModApiImplementation
 
             scathaPro.hypixelContextManager.setLocation(isSkyBlock.get(), newArea.get());
         });
+
+        modApi.createHandler(ClientboundPartyInfoPacket.class,
+            packet -> scathaPro.hypixelContextManager.isInParty = packet.isInParty()
+        );
 
         ScathaPro.LOGGER.debug("Hypixel mod API initialized");
     }

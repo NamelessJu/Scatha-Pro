@@ -164,9 +164,9 @@ public class PersistentDataProfileManager
 
         // Clear events on previous data
         currentPlayerData.visit((_, value) -> {
-            if (value instanceof JsonFile.ValueEvents valueEvents)
+            if (value instanceof JsonFile.ValueWithEvents valueWithEvents)
             {
-                valueEvents.clearAllListeners();
+                valueWithEvents.clearAllListeners();
             }
         });
 
@@ -333,12 +333,7 @@ public class PersistentDataProfileManager
 
     private MutableComponent getStatComponent(float value, TextColor color, String symbol, boolean addSymbol)
     {
-        MutableComponent component = Component.empty()
-            //? if >= 26.2 {
-            .withColor(color);
-            //? } else {
-            /*.withStyle(color);
-            *///? }
+        MutableComponent component = Component.empty().withColor(color);
         if (addSymbol) component.append(symbol + " ");
         return component.append(TextUtil.numberToComponentOrObf(
             value, 2, false, RoundingMode.HALF_UP)

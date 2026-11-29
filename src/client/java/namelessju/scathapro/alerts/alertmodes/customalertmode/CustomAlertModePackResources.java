@@ -153,7 +153,7 @@ public class CustomAlertModePackResources implements PackResources
     {
         JsonObject root = new JsonObject();
 
-        for (Alert alert : scathaPro.alertManager)
+        for (Alert alert : scathaPro.alerts)
         {
             if (!soundFileExists(alert)) continue;
 

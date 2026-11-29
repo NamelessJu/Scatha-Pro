@@ -5,10 +5,9 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.NonNull;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class FloatSlider extends ScathaProSlider<Float>
+public class FloatSlider extends ScathaProSlider<Float, FloatSlider>
 {
     public static final Function<Float, Component> COMPONENT_SUPPLIER
         = value -> Component.literal(Float.toString(value));
@@ -25,13 +24,19 @@ public class FloatSlider extends ScathaProSlider<Float>
         int x, int y, int width, int height,
         @NonNull Component name,
         float min, float max, float initialValue,
-        @NonNull Consumer<Float> onValueChanged
+        @NonNull ValueChangeListener<Float, FloatSlider> valueChangeListener
     )
     {
-        super(x, y, width, height, name, COMPONENT_SUPPLIER, onValueChanged);
+        super(x, y, width, height, name, COMPONENT_SUPPLIER, valueChangeListener);
         this.min = min;
         this.max = max;
         setMappedValue(initialValue);
+    }
+
+    @Override
+    protected FloatSlider self()
+    {
+        return this;
     }
 
     public FloatSlider setStepSize(float stepSize)

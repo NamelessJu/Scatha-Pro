@@ -7,7 +7,7 @@ public class VolumePreviewSound extends ScathaProSound implements TickableSoundI
 {
     public VolumePreviewSound(ScathaPro scathaPro)
     {
-        super(scathaPro, ScathaPro.getIdentifier("alert_modes.meme.regular_worm_spawn"), 1f, 1f);
+        super(scathaPro, ScathaPro.identifier("alert_modes.meme.regular_worm_spawn"), 1f, 1f);
     }
 
     @Override

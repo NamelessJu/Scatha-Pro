@@ -31,7 +31,7 @@ public class DetectedGoblin extends DetectedEntity
     @Override
     public void onRegistration()
     {
-        scathaPro.alertManager.goblinSpawnAlert.play(scathaPro, switch (type) {
+        scathaPro.alerts.goblinSpawnAlert.play(scathaPro, switch (type) {
             case GOLD -> Component.literal("Golden").withColor(TextColor.GOLD);
             case DIAMOND -> Component.literal("Diamond").withColor(TextColor.AQUA);
             case null -> Component.literal("Unknown type").withStyle(Style.EMPTY.withColor(TextColor.GRAY).withItalic(true));

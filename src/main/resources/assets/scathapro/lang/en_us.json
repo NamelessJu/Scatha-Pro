@@ -9,5 +9,6 @@
     "key.scathapro.toggleRotationAngles": "Toggle Pitch/Yaw Display",
     "key.scathapro.cycleSelectedWormStatsType": "Cycle Worm Stats Type",
     "key.scathapro.alternativeSensitivity": "Alternative Sensitivity (Hold)",
-    "key.scathapro.cancelScathaDropsSlotMachine": "Skip Gambling Reel (Double Click)"
+    "key.scathapro.cancelScathaDropsSlotMachine": "Skip Gambling Reel (Double Click)",
+    "key.scathapro.markLocation": "Create Marker"
 }

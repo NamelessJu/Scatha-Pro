@@ -1,7 +1,10 @@
 package namelessju.scathapro.achievements;
 
 import namelessju.scathapro.ScathaPro;
+import namelessju.scathapro.files.framework.JsonFile;
+import namelessju.scathapro.sounds.SoundData;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 @NullMarked
 public enum Achievement
@@ -136,6 +139,13 @@ public enum Achievement
     cheat(AchievementCategory.MISCELLANEOUS, "Cheater", "Put impossible values into the " + ScathaPro.MOD_NAME + " savefile", 1, AchievementType.HIDDEN);
 
 
+    static
+    {
+        meet_developer.unlockSoundOverride = AchievementType.SECRET.getUnlockSound();
+    }
+
+    public static final JsonFile.EnumSerializer<Achievement> SERIALIZER = new JsonFile.EnumSerializer<>(Achievement.class);
+
 
     public final String id;
     public final String achievementName;
@@ -144,6 +154,7 @@ public enum Achievement
     public final AchievementType type;
     public final float goal;
     public final boolean isRepeatable;
+    private @Nullable SoundData unlockSoundOverride = null;
 
     private float progress = 0f;
 
@@ -227,5 +238,11 @@ public enum Achievement
     public void unlock()
     {
         ScathaPro.instance().achievementManager.unlockAchievement(this);
+    }
+
+    public SoundData getUnlockSound()
+    {
+        if (unlockSoundOverride != null) return unlockSoundOverride;
+        return type.getUnlockSound();
     }
 }

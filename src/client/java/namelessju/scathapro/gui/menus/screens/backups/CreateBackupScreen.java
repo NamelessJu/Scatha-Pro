@@ -4,12 +4,10 @@ import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.gui.menus.framework.screens.ScathaProLayoutScreen;
 import namelessju.scathapro.managers.BackupManager;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import org.jspecify.annotations.NonNull;
 
 public class CreateBackupScreen extends ScathaProLayoutScreen
@@ -32,14 +30,14 @@ public class CreateBackupScreen extends ScathaProLayoutScreen
                 scathaPro.backupManager.backup(null, false);
                 onClose();
             }
-        ).tooltip(Tooltip.create(Component.literal(BackupManager.BackupType.FULL.tooltip).withColor(TextColor.GRAY))).build());
+        ).tooltip(tooltip(BackupManager.BackupType.FULL.tooltip)).build());
         gridBuilder.addFullWidth(Button.builder(
             Component.literal("Create Persistent Data Backup"), _ -> {
                 scathaPro.persistentData.save();
                 scathaPro.backupManager.backupPersistentData(null, false);
                 onClose();
             }
-        ).tooltip(Tooltip.create(Component.literal(BackupManager.BackupType.PERSISTENT_DATA.tooltip).withColor(TextColor.GRAY))).build());
+        ).tooltip(tooltip(BackupManager.BackupType.PERSISTENT_DATA.tooltip)).build());
         layout.addToContents(gridBuilder.getGrid());
 
         addFooter(doneButton(CommonComponents.GUI_CANCEL, 200));

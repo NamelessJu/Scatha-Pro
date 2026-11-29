@@ -3,6 +3,7 @@ package namelessju.scathapro.mixin;
 import namelessju.scathapro.Constants;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.events.ScathaProEvents;
+import namelessju.scathapro.gui.menus.framework.screens.InfoMessageScreen;
 import namelessju.scathapro.managers.ChatManager;
 import namelessju.scathapro.sounds.instances.ScathaProSound;
 import net.minecraft.client.Minecraft;
@@ -11,7 +12,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -82,12 +82,12 @@ public abstract class MultiPlayerGameModeMixin
             else
             {
                 if (Constants.crystalHollowsBoundsMin + 3 < x && x < Constants.crystalHollowsBoundsMax - 3
-                    && Math.abs(distanceZ) >= 100)
+                    && Math.abs(distanceZ) >= 150)
                 {
                     bedrockFloorAxisCheckStart = pos;
 
                     int shownAmount = scathaPro.getProfileData().wrongAxisNotificationsShown.get();
-                    if (shownAmount < 3)
+                    if (shownAmount < 5)
                     {
                         shownAmount ++;
                         scathaPro.getProfileData().wrongAxisNotificationsShown.set(shownAmount);
@@ -97,19 +97,15 @@ public abstract class MultiPlayerGameModeMixin
                             SoundEvents.NOTE_BLOCK_BIT.value().location(), 1f, 0.8f
                         ));
 
-                        scathaPro.chatManager.sendChatDivider();
-                        scathaPro.chatManager.sendChatMessage(Component.literal(
-                            "Please consider mining along the X axis!"
-                        ).withStyle(ChatManager.HIGHLIGHT_STYLE));
-                        scathaPro.chatManager.sendChatMessage(Component.literal(
-                            "As a Scatha farming community we have a consensus of mining towards West (or East) to minimize the amount of orthogonal tunnels."
-                        ), false);
-                        scathaPro.chatManager.sendChatMessage(Component.literal(
-                            shownAmount < 3
-                                ? "This notification will stop sending after it's been shown 3 times: " + shownAmount + "/3"
-                                : "This notification will now not show again on this profile! (3/3 times shown)"
-                        ).withColor(TextColor.GRAY), false);
-                        scathaPro.chatManager.sendChatDivider();
+                        minecraft.gui.setScreen(new InfoMessageScreen(null,
+                            Component.literal("Please mine along the X axis!")
+                                .withStyle(ChatManager.HIGHLIGHT_STYLE),
+                            Component.literal("""
+                                As a Scatha farming community we have a
+                                consensus of mining towards West (or East)
+                                to minimize the amount of intersecting tunnels."""
+                            )
+                        ).withUncloseableTicks(60));
                     }
                 }
             }

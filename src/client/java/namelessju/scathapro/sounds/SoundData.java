@@ -21,7 +21,7 @@ public record SoundData(Identifier identifier, float volume, float pitch)
 
     public static SoundData scathaPro(String scathaProSoundPath, float volume, float pitch)
     {
-        return new SoundData(ScathaPro.getIdentifier(scathaProSoundPath), volume, pitch);
+        return new SoundData(ScathaPro.identifier(scathaProSoundPath), volume, pitch);
     }
 
     public SoundData withVolume(float newVolume)

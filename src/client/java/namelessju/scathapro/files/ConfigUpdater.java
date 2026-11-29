@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.managers.BackupManager;
+import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
 import namelessju.scathapro.miscellaneous.data.enums.ChatPrefixType;
 import namelessju.scathapro.util.JsonUtil;
 import org.jspecify.annotations.Nullable;
@@ -12,7 +13,7 @@ import java.util.function.BiConsumer;
 
 public class ConfigUpdater implements BiConsumer<@Nullable JsonElement, Config>
 {
-    public static final int TARGET_VERSION = 5;
+    public static final int TARGET_VERSION = 7;
 
     private final ScathaPro scathaPro;
 
@@ -46,20 +47,40 @@ public class ConfigUpdater implements BiConsumer<@Nullable JsonElement, Config>
             Integer gamblingReelDurationOld = JsonUtil.getInt(jsonObject, "miscellaneous.scathaDropsSlotMachine.animationDurationTicks");
             if (gamblingReelDurationOld != null)
             {
-                config.miscellaneous.dropsGamblingReelAnimationTicksMin.set(gamblingReelDurationOld);
-                config.miscellaneous.dropsGamblingReelAnimationTicksMax.set(gamblingReelDurationOld);
+                config.miscellaneous.dropsGamblingReelAnimationTicks.setMax(gamblingReelDurationOld);
+                config.miscellaneous.dropsGamblingReelAnimationTicks.setMin(gamblingReelDurationOld);
             }
         }
-
-
-        Boolean automaticPetDropScreenshotEnabled = JsonUtil.getBoolean(jsonObject, "miscellaneous.automaticPetDropScreenshot");
-        if (automaticPetDropScreenshotEnabled != null) config.petDrop.automaticScreenshotEnabled.set(automaticPetDropScreenshotEnabled);
-
-        if (scathaPro.backupManager.getBackupFiles(BackupManager.BackupType.FULL, null).length > config.miscellaneous.fullBackupsLimit.get())
+        if (currentVersion < 5)
         {
-            config.miscellaneous.fullBackupsLimit.set(0);
+            Boolean automaticPetDropScreenshotEnabled = JsonUtil.getBoolean(jsonObject, "miscellaneous.automaticPetDropScreenshot");
+            if (automaticPetDropScreenshotEnabled != null)
+                config.petDrop.automaticScreenshotEnabled.set(automaticPetDropScreenshotEnabled);
+
+            if (scathaPro.backupManager.getBackupFiles(BackupManager.BackupType.FULL, null).length > config.miscellaneous.fullBackupsLimit.get())
+            {
+                config.miscellaneous.fullBackupsLimit.set(0);
+            }
+        }
+        if (currentVersion < 6)
+        {
+            Integer antiSleepAlertIntervalMaxOld = JsonUtil.getInt(jsonObject, "alerts.alertTypes.antiSleepAlert.intervalMax");
+            if (antiSleepAlertIntervalMaxOld != null)
+                config.alerts.antiSleepAlertIntervalMinutes.setMax(antiSleepAlertIntervalMaxOld);
+            Integer antiSleepAlertIntervalMinOld = JsonUtil.getInt(jsonObject, "alerts.alertTypes.antiSleepAlert.intervalMin");
+            if (antiSleepAlertIntervalMinOld != null)
+                config.alerts.antiSleepAlertIntervalMinutes.setMin(antiSleepAlertIntervalMinOld);
+
+            Integer gamblingReelAnimationTicksMaxOld = JsonUtil.getInt(jsonObject, "miscellaneous.scathaDropsSlotMachine.animationDurationTicksMax");
+            if (gamblingReelAnimationTicksMaxOld != null)
+                config.miscellaneous.dropsGamblingReelAnimationTicks.setMax(gamblingReelAnimationTicksMaxOld);
+            Integer gamblingReelAnimationTicksMinOld = JsonUtil.getInt(jsonObject, "miscellaneous.scathaDropsSlotMachine.animationDurationTicksMin");
+            if (gamblingReelAnimationTicksMinOld != null)
+                config.miscellaneous.dropsGamblingReelAnimationTicks.setMin(gamblingReelAnimationTicksMinOld);
         }
 
+        Boolean achievementsListHideUnlockedAchievements = JsonUtil.getBoolean(jsonObject, "achievements.listHideUnlockedAchievements");
+        if (Boolean.TRUE.equals(achievementsListHideUnlockedAchievements)) config.achievements.listFilter.set(AchievementsListFilter.LOCKED);
 
         // NO SAVING, gets called before backups are made
         // (doesn't need saving anyways because config is always saved after loading)

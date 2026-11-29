@@ -1,9 +1,12 @@
 package namelessju.scathapro.gui.menus.screens;
 
 import namelessju.scathapro.ScathaPro;
+import namelessju.scathapro.events.framework.DataEvent;
+import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.gui.menus.framework.screens.ScathaProLayoutScreen;
-import namelessju.scathapro.gui.menus.screens.settings.AchievementSettingsScreen;
+import namelessju.scathapro.gui.menus.screens.settings.achievements.AchievementSettingsScreen;
 import namelessju.scathapro.gui.menus.widgets.AchievementsList;
+import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -14,10 +17,15 @@ import org.jspecify.annotations.NonNull;
 public class AchievementListScreen extends ScathaProLayoutScreen
 {
     private AchievementsList achievementsList = null;
+    private final DataEvent.Listener<JsonFile.PrimitiveValueWithDefault<AchievementsListFilter>> listFilterChangeListener;
 
     public AchievementListScreen(ScathaPro scathaPro, Screen parentScreen)
     {
         super(scathaPro, Component.literal("Achievements"), true, parentScreen);
+
+        scathaPro.config.achievements.listFilter.onValueChanged(listFilterChangeListener = _ -> {
+            if (achievementsList != null) achievementsList.refresh();
+        });
     }
 
     @Override
@@ -31,11 +39,14 @@ public class AchievementListScreen extends ScathaProLayoutScreen
         );
 
         LinearLayout footerLayout = LinearLayout.vertical().spacing(4);
-        footerLayout.addChild(
-            subScreenButtonBuilder(Component.literal("Achievement Settings"),
+        LinearLayout extraWidgetsRow = footerLayout.addChild(
+            LinearLayout.horizontal().spacing(10), LayoutSettings::alignHorizontallyCenter
+        );
+        extraWidgetsRow.addChild(scathaPro.settingWidgets.achievementsListFilter.build()).setSize(150, 20);
+        extraWidgetsRow.addChild(
+            subScreenButtonBuilder(Component.literal("Achievement Settings..."),
                 () -> new AchievementSettingsScreen(scathaPro, this)
-            ).width(200).build(),
-            LayoutSettings::alignHorizontallyCenter
+            ).size(150, 20).build()
         );
         footerLayout.addChild(doneButton(), LayoutSettings::alignHorizontallyCenter);
         addLayoutFooter(footerLayout);
@@ -56,10 +67,7 @@ public class AchievementListScreen extends ScathaProLayoutScreen
     {
         super.added();
 
-        if (achievementsList != null)
-        {
-            achievementsList.added();
-        }
+        if (achievementsList != null) achievementsList.added();
     }
 
     @Override
@@ -67,5 +75,19 @@ public class AchievementListScreen extends ScathaProLayoutScreen
     {
         super.repositionElements();
         updateListSize();
+    }
+
+    @Override
+    public void removed()
+    {
+        super.removed();
+        scathaPro.config.save();
+    }
+
+    @Override
+    public void onClose()
+    {
+        super.onClose();
+        scathaPro.config.achievements.listFilter.removeOnValueChanged(listFilterChangeListener);
     }
 }

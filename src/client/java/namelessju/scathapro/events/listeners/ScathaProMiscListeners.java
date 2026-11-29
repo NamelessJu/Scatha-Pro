@@ -39,7 +39,9 @@ public final class ScathaProMiscListeners
 
     private static void onAchievementUnlocked(ScathaProEvents.AchievementUnlockedEventData data)
     {
-        data.scathaPro().achievementLogicManager.updateProgressAchievements(true);
+        ScathaPro scathaPro = data.scathaPro();
+        scathaPro.achievementLogicManager.updateProgressAchievements(true);
+        scathaPro.getProfileData().pinnedAchievements.onAchievementUnlocked(scathaPro, data.unlockedAchievement().achievement);
     }
 
     private static void onCrystalHollowsDayStarted(ScathaProEvents.CrystalHollowsDayStartedEventData data)
@@ -53,7 +55,7 @@ public final class ScathaProMiscListeners
             if ((scathaPro.coreManager.lastOldLobbyAlertTriggerDay < 0 || lobbyDay < scathaPro.coreManager.lastOldLobbyAlertTriggerDay)
                 && lobbyDay >= scathaPro.config.alerts.oldLobbyAlertTriggerDay.get())
             {
-                scathaPro.alertManager.oldLobbyAlert.play(scathaPro);
+                scathaPro.alerts.oldLobbyAlert.play(scathaPro);
                 scathaPro.coreManager.lastOldLobbyAlertTriggerDay = lobbyDay;
             }
         }
@@ -80,7 +82,7 @@ public final class ScathaProMiscListeners
 
         scathaPro.coreManager.updateScathaFarmingStreak(false);
 
-        scathaPro.mainOverlay.updateWormKills();
+        scathaPro.mainOverlay.updateStonewormKills();
         scathaPro.mainOverlay.updateScathaKills();
         scathaPro.mainOverlay.updateWormStreak();
 

@@ -30,6 +30,7 @@ public final class MinecraftLogicListeners
         scathaPro.coreManager.lastWorldJoinTime = TimeUtil.getEpochMilliseconds();
         scathaPro.coreManager.resetForNewLobby();
         scathaPro.inputManager.disableCameraRotationLock();
+        scathaPro.waypointsManager.clearWaypoints();
 
         // Update overlay
 

@@ -51,8 +51,8 @@ import java.util.function.Consumer;
 
 public class MainOverlay
 {
-    private static final Texture STONEWORM_RENDER = Texture.scathaPro("overlay/worm_renders/stoneworm.png", 512, 256);
-    private static final Texture STONEWORM_RENDER_OLD = Texture.scathaPro("overlay/worm_renders/stoneworm_old.png", 512, 256);
+    private static final Texture STONEWORM_RENDER = Texture.scathaPro("overlay/main/worm_renders/stoneworm.png", 512, 256);
+    private static final Texture STONEWORM_RENDER_OLD = Texture.scathaPro("overlay/main/worm_renders/stoneworm_old.png", 512, 256);
 
 
     private final ScathaPro scathaPro;
@@ -65,8 +65,8 @@ public class MainOverlay
     private OverlayAnimatedImage scathaIcon;
     private OverlayImage scathaIconOverlay;
     private OverlayImage wormImage;
-    private OverlayText regularWormKillsText;
-    private OverlayText secondaryRegularWormKillsText;
+    private OverlayText stonewormKillsText;
+    private OverlayText secondaryStonewormKillsText;
     private OverlayText scathaKillsTitleText;
     private OverlayText scathaKillsText;
     private OverlayText secondaryScathaKillsText;
@@ -139,10 +139,10 @@ public class MainOverlay
         googlyEyeRightContainer = new OverlayContainer(0, 0, 0.4f);
         googlyEyeRightContainer.expandsContainerSize = false;
         googlyEyeRightContainer.add(new OverlayImage(
-            Texture.scathaPro("overlay/googly_eye_outer.png", 32, 32), 0, 0, 32, 32, 1f
+            Texture.scathaPro("overlay/main/googly_eye_outer.png", 32, 32), 0, 0, 32, 32, 1f
         ));
         googlyEyeRightContainer.add(googlyEyeRightInnerImage = new OverlayImage(
-            Texture.scathaPro("overlay/googly_eye_inner.png", 32, 32), 0, 0, 32, 32, 1f
+            Texture.scathaPro("overlay/main/googly_eye_inner.png", 32, 32), 0, 0, 32, 32, 1f
         ));
         googlyEyeRightInnerImage.expandsContainerSize = false;
         iconContainer.add(googlyEyeRightContainer);
@@ -150,10 +150,10 @@ public class MainOverlay
         googlyEyeLeftContainer = new OverlayContainer(0, 0, 0.44f);
         googlyEyeLeftContainer.expandsContainerSize = false;
         googlyEyeLeftContainer.add(new OverlayImage(
-            Texture.scathaPro("overlay/googly_eye_outer.png", 32, 32), 0, 0, 32, 32, 1f
+            Texture.scathaPro("overlay/main/googly_eye_outer.png", 32, 32), 0, 0, 32, 32, 1f
         ));
         googlyEyeLeftContainer.add(googlyEyeLeftInnerImage = new OverlayImage(
-            Texture.scathaPro("overlay/googly_eye_inner.png", 32, 32), 0, 0, 32, 32, 1f
+            Texture.scathaPro("overlay/main/googly_eye_inner.png", 32, 32), 0, 0, 32, 32, 1f
         ));
         googlyEyeLeftInnerImage.expandsContainerSize = false;
         iconContainer.add(googlyEyeLeftContainer);
@@ -194,11 +194,11 @@ public class MainOverlay
 
         killsContainer.add(new OverlayText("Worms", minecraft.font, Util.Color.YELLOW, 15, 0, 1f).setAlignment(Alignment.CENTER));
         killsContainer.add(wormImage = new OverlayImage(-4, 11, 64, 32, 0.6f));
-        killsContainer.add(regularWormKillsText = new OverlayText(minecraft.font, Util.Color.WHITE, 15, 11, 1f).setAlignment(Alignment.CENTER));
-        killsContainer.add(secondaryRegularWormKillsText = new OverlayText(minecraft.font, Util.Color.GRAY, 15, 22, 1f).setAlignment(Alignment.CENTER));
+        killsContainer.add(stonewormKillsText = new OverlayText(minecraft.font, Util.Color.WHITE, 15, 11, 1f).setAlignment(Alignment.CENTER));
+        killsContainer.add(secondaryStonewormKillsText = new OverlayText(minecraft.font, Util.Color.GRAY, 15, 22, 1f).setAlignment(Alignment.CENTER));
 
         killsContainer.add(scathaKillsTitleText = new OverlayText(minecraft.font, Util.Color.YELLOW, 58, 0, 1f).setAlignment(Alignment.CENTER));
-        killsContainer.add(new OverlayImage(Texture.scathaPro("overlay/worm_renders/scatha.png", 512, 256), 39, 11, 64, 32, 0.6f));
+        killsContainer.add(new OverlayImage(Texture.scathaPro("overlay/main/worm_renders/scatha.png", 512, 256), 39, 11, 64, 32, 0.6f));
         killsContainer.add(scathaKillsText = new OverlayText(minecraft.font, Util.Color.WHITE, 58, 11, 1f).setAlignment(Alignment.CENTER));
         killsContainer.add(secondaryScathaKillsText = new OverlayText(minecraft.font, Util.Color.GRAY, 58, 22, 1f).setAlignment(Alignment.CENTER));
 
@@ -221,13 +221,13 @@ public class MainOverlay
         ));
         blockBransContainer.add(blockBransText = new OverlayText(minecraft.font, Util.Color.WHITE, 12, 1, 1f));
         mainContainer.add(blockBransContainer);
-        addToggleableElement("Dwarven O's Block Brans Counter", blockBransContainer, elementStatesConfig.blockBransCounterShown);
+        addToggleableElement("Block Brans Counter", blockBransContainer, elementStatesConfig.blockBransCounterShown);
 
         mainContainer.add(wormsPerHourText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
         addToggleableElement("Worms Per Hour", wormsPerHourText, elementStatesConfig.wormsPerHourShown);
 
         mainContainer.add(scathaKillsSinceLastDropText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
-        addToggleableElement("Scathas Since Pet Drop", scathaKillsSinceLastDropText, elementStatesConfig.scathaKillsSinceLastPetDropShown);
+        addToggleableElement("Scathas Since Last Pet", scathaKillsSinceLastDropText, elementStatesConfig.scathaKillsSinceLastPetDropShown);
 
         mainContainer.add(bestiaryRankText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
         addToggleableElement("Bestiary Rank", bestiaryRankText, elementStatesConfig.bestiaryRankShown,
@@ -249,7 +249,7 @@ public class MainOverlay
         addToggleableElement("Coordinates/Orientation", coordsText, elementStatesConfig.coordinatesShown);
 
         mainContainer.add(profileStatsText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
-        addToggleableElement("Scatha Farming Profile Stats", profileStatsText, elementStatesConfig.profileStatsShown,
+        addToggleableElement("Scatha EMF", profileStatsText, elementStatesConfig.profileStatsShown,
             Component.literal("\"/" + scathaPro.mainCommand.getCommandName() + " profileStats\"\nto update values")
                 .withStyle(Style.EMPTY.withColor(TextColor.YELLOW).withItalic(true)));
 
@@ -268,7 +268,7 @@ public class MainOverlay
         config.overlay.backgroundOpacity.onValueChanged(_ -> updateBackground());
         config.overlay.iconsEnabled.onValueChanged(_ -> updateAll());
         config.accessibility.useHighContrastColors.onValueChanged(_ -> updateAll());
-        config.worms.revertRegularWormTexture.onValueChanged(_ -> updateWormImage());
+        config.worms.revertStonewormTexture.onValueChanged(_ -> updateWormImage());
         config.alerts.mode.onValueChanged(_ -> updateScathaPetImage());
         config.unlockables.overlayIconGooglyEyesEnabled.onValueChanged(_ -> updateGooglyEyesEnabled());
         config.overlay.statsType.onValueChanged(_ -> updateStatsType());
@@ -290,9 +290,8 @@ public class MainOverlay
             }
         });
 
-        Consumer<PersistentData.ProfileData> profileDataEventSubscriber = profileData -> {
-            profileData.bestiaryRank.onValueChanged(_ -> updateBestiaryRank());
-        };
+        Consumer<PersistentData.ProfileData> profileDataEventSubscriber
+            = profileData -> profileData.bestiaryRank.onValueChanged(_ -> updateBestiaryRank());
         scathaPro.persistentDataProfileManager.onProfileChanged(data -> {
             // listeners on old data are removed automatically
             profileDataEventSubscriber.accept(data.profileData());
@@ -417,7 +416,7 @@ public class MainOverlay
 
         updatePetDrops();
 
-        updateWormKills();
+        updateStonewormKills();
         updateScathaKills();
         updateWormsPerHour();
         updateBestiaryRank();
@@ -496,7 +495,7 @@ public class MainOverlay
     {
         int color = (scathaPro.config.accessibility.useHighContrastColors.get() ? Util.Color.WHITE : Util.Color.GRAY);
 
-        secondaryRegularWormKillsText.setColor(color);
+        secondaryStonewormKillsText.setColor(color);
         secondaryScathaKillsText.setColor(color);
         secondaryTotalKillsText.setColor(color);
         wormStreakText.setColor(color);
@@ -527,7 +526,7 @@ public class MainOverlay
     private void updateStatsType()
     {
         updateStatsTypeValue();
-        updateWormKills();
+        updateStonewormKills();
         updateScathaKills();
         updateTotalKills();
         updateWormStreak();
@@ -538,7 +537,7 @@ public class MainOverlay
     {
         if (scathaPro.coreManager.isScappaModeActive())
         {
-            scathaIcon.setImage(Texture.scathaPro("overlay/scatha_icons/scatha_spin.png", 64, 64), 20, 42);
+            scathaIcon.setImage(Texture.scathaPro("overlay/main/scatha_icons/scatha_spin.png", 64, 64), 20, 42);
             scathaIconOverlay.setVisible(false);
         }
         else
@@ -659,17 +658,17 @@ public class MainOverlay
     private void updateWormImage()
     {
         Texture wormTexture = STONEWORM_RENDER;
-        if (scathaPro.config.worms.revertRegularWormTexture.get())
+        if (scathaPro.config.worms.revertStonewormTexture.get())
         {
             wormTexture = STONEWORM_RENDER_OLD;
         }
         wormImage.setImage(wormTexture);
     }
 
-    public void updateWormKills()
+    public void updateStonewormKills()
     {
-        regularWormKillsText.setText(TextUtil.numberToComponentOrObf(getProfileData().stonewormKills.get()));
-        secondaryRegularWormKillsText.setText(TextUtil.numberToString(secondaryStats.getRegularWormKills()));
+        stonewormKillsText.setText(TextUtil.numberToComponentOrObf(getProfileData().stonewormKills.get()));
+        secondaryStonewormKillsText.setText(TextUtil.numberToString(secondaryStats.getStonewormKills()));
 
         updateTotalKills();
     }
@@ -694,7 +693,7 @@ public class MainOverlay
             int totalKills = getProfileData().stonewormKills.get() >= 0 && getProfileData().scathaKills.get() >= 0
                 ? getProfileData().stonewormKills.get() + getProfileData().scathaKills.get()
                 : -1;
-            int secondaryTotalKills = secondaryStats.getRegularWormKills() + secondaryStats.getScathaKills();
+            int secondaryTotalKills = secondaryStats.getStonewormKills() + secondaryStats.getScathaKills();
 
             float scathaPercentage = totalKills > 0 ? ((float) getProfileData().scathaKills.get() / totalKills) * 100 : -1f;
             float secondaryScathaPercentage = secondaryTotalKills > 0 ? ((float) secondaryStats.getScathaKills() / secondaryTotalKills) * 100 : -1f;
@@ -721,7 +720,7 @@ public class MainOverlay
 
     private void updateTotalKills()
     {
-        int secondaryTotalKills = secondaryStats.getRegularWormKills() + secondaryStats.getScathaKills();
+        int secondaryTotalKills = secondaryStats.getStonewormKills() + secondaryStats.getScathaKills();
         int totalKills = getProfileData().stonewormKills.get() >= 0 && getProfileData().scathaKills.get() >= 0
             ? getProfileData().stonewormKills.get() + getProfileData().scathaKills.get()
             : -1;
@@ -761,7 +760,7 @@ public class MainOverlay
         float hoursPassed = (float) (Math.max(TimeUtil.getEpochMilliseconds() - scathaPro.coreManager.lastWorldJoinTime, 1000L) / 3600000D);
         int scathaKills = scathaPro.secondaryStatsManager.perLobbyStats.getScathaKills();
         float scathasPerHour = scathaKills / hoursPassed;
-        float wormsPerHour = (scathaPro.secondaryStatsManager.perLobbyStats.getRegularWormKills() + scathaKills) / hoursPassed;
+        float wormsPerHour = (scathaPro.secondaryStatsManager.perLobbyStats.getStonewormKills() + scathaKills) / hoursPassed;
         wormsPerHourText.setText(
             icon(UnicodeSymbol.sword)
             + "Scathas/h: " + TextUtil.numberToString(scathasPerHour, 0)

@@ -40,21 +40,13 @@ public abstract class EntityRendererMixin
             UnicodeSymbol.hourglass + " "
                 + TextUtil.numberToString(data.scathaPro$getWormLifetimeLeft(), 1, true, RoundingMode.UP)
                 + "s"
-        //? if >= 26.2 {
         ).withColor(
-        //? } else {
-        /*).withStyle(
-        *///? }
             data.scathaPro$getWormLifetimeLeft() < 5f ? TextColor.RED : (
                 data.scathaPro$getWormLifetimeLeft() < 15f ? TextColor.YELLOW : TextColor.GREEN
             )
         );
 
         poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
-        submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment, offset, component, !state.isDiscrete, state.lightCoords,
-            //? if <= 26.1.2
-            //state.distanceToCameraSq,
-            camera
-        );
+        submitNodeCollector.submitNameTag(poseStack, state.nameTagAttachment, offset, component, !state.isDiscrete, state.lightCoords, camera);
     }
 }

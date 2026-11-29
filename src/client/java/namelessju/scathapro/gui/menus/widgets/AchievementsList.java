@@ -7,8 +7,11 @@ import namelessju.scathapro.achievements.Achievement;
 import namelessju.scathapro.achievements.AchievementCategory;
 import namelessju.scathapro.achievements.AchievementManager;
 import namelessju.scathapro.achievements.AchievementType;
+import namelessju.scathapro.achievements.PinnedAchievements;
 import namelessju.scathapro.achievements.UnlockedAchievement;
 import namelessju.scathapro.files.Config;
+import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
+import namelessju.scathapro.util.AchievementRenderingUtil;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import namelessju.scathapro.util.Util;
@@ -30,7 +33,6 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -41,11 +43,10 @@ public class AchievementsList extends AbstractWidget
 {
     private static final int CONTENT_WIDTH = 310;
     private static final int SCROLL_DISTANCE = 30;
-    private static final int TEXT_SCROLL_SPEED = 40; // in pixels per second
-    private static final int TEXT_SCROLL_STAY_DURATION = 70; // in pixels scrolled (affected by scroll speed)
 
-    private static final Identifier progressBarIdentifier = ScathaPro.getIdentifier("textures/screen/achievements/progress_bar.png");
-    private static final Identifier caretsIdentifier = ScathaPro.getIdentifier("textures/screen/achievements/dropdown_carets.png");
+    private static final Identifier IDENTIFIER_TEXTURE_PROGRESS_BAR = ScathaPro.identifier("textures/screen/achievements/progress_bar.png");
+    private static final Identifier IDENTIFIER_TEXTURE_CARETS = ScathaPro.identifier("textures/screen/achievements/dropdown_carets.png");
+    private static final Identifier IDENTIFIER_TEXTURE_PIN = ScathaPro.identifier("textures/screen/achievements/pin.png");
 
     private static final AchievementType[] extraAchievementTypes = {
         AchievementType.SECRET, AchievementType.BONUS, AchievementType.HIDDEN, AchievementType.LEGACY
@@ -58,16 +59,16 @@ public class AchievementsList extends AbstractWidget
     private final Font font;
 
     private AchievementListEntry[] listEntries;
+    private String emptyListText;
     private Component unlockedAchievementsComponent;
+    private boolean repeatCountShown = false;
+    private float scroll = 0;
     private AchievementListEntry hoveredEntry = null;
     private boolean scrollBarHovered = false;
     private boolean scrollBarRailHovered = false;
-    private float scroll = 0;
     private DragMode dragMode = null;
     private int dragStartY = -1;
     private float dragStartScrolledY = -1f;
-
-    private boolean repeatCountShown = false;
 
 
     public AchievementsList(int x, int y, int width, int height, ScathaPro scathaPro)
@@ -78,6 +79,18 @@ public class AchievementsList extends AbstractWidget
         this.font = scathaPro.minecraft.font;
 
         init();
+    }
+
+    public void refresh()
+    {
+        init();
+        scroll = 0;
+        hoveredEntry = null;
+        scrollBarHovered = false;
+        scrollBarRailHovered = false;
+        dragMode = null;
+        dragStartY = -1;
+        dragStartScrolledY = -1f;
     }
 
     private void init()
@@ -91,14 +104,15 @@ public class AchievementsList extends AbstractWidget
         HashMap<AchievementType, Integer> achievementCount = new HashMap<>();
         HashMap<AchievementType, Integer> unlockedAchievementCount = new HashMap<>();
 
+        AchievementsListFilter filter = config.achievements.listFilter.get();
+        emptyListText = filter.emptyListText;
         for (Achievement achievement : achievementList)
         {
             boolean isUnlocked = scathaPro.getProfileData().unlockedAchievements.isUnlocked(achievement);
 
-            if (
-                (isTypeVisibleWhenLocked(achievement.type) || isUnlocked)
-                    && (!isUnlocked || !config.achievements.listHideUnlockedAchievements.get())
-            ) {
+            if ((isUnlocked || filter.forceShowHiddenAchievements || isTypeVisibleWhenLocked(achievement.type))
+                && filter.shouldShow(scathaPro, achievement, isUnlocked))
+            {
                 visibleAchievements.add(achievement);
             }
 
@@ -225,16 +239,9 @@ public class AchievementsList extends AbstractWidget
         }
         else
         {
-            String emptyListText;
-            if (scathaPro.config.achievements.listHideUnlockedAchievements.get())
-            {
-                emptyListText = "You've unlocked all non-hidden achievements! \\o/";
-            }
-            else emptyListText = "No achievements found";
-
             guiGraphics.text(font, emptyListText,
                 contentX + CONTENT_WIDTH/2 - font.width(emptyListText)/2,
-                getY() + height/2 - Mth.ceil(font.lineHeight*0.5f),
+                getY() + (height - font.lineHeight)/2,
                 Util.Color.GRAY, true
             );
         }
@@ -361,7 +368,7 @@ public class AchievementsList extends AbstractWidget
     {
         if (dragMode == DragMode.CLICK_WAITING && this.hoveredEntry != null)
         {
-            this.hoveredEntry.click();
+            this.hoveredEntry.onClicked((int) mouseButtonEvent.x(), (int) mouseButtonEvent.y());
         }
 
         dragMode = null;
@@ -463,7 +470,7 @@ public class AchievementsList extends AbstractWidget
 
         protected abstract void extractContent(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks);
 
-        public void click() {}
+        public void onClicked(int mouseX, int mouseY) {}
 
         protected void setUnscrolledRelativeY(int relativeUnscrolledY)
         {
@@ -519,7 +526,7 @@ public class AchievementsList extends AbstractWidget
                 Util.Color.GOLD, true
             );
 
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, caretsIdentifier,
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IDENTIFIER_TEXTURE_CARETS,
                 entryX + 7, scrolledY + 6,
                 0, collapsed ? 0 : 8,
                 8, 8,
@@ -530,7 +537,7 @@ public class AchievementsList extends AbstractWidget
         }
 
         @Override
-        public void click()
+        public void onClicked(int mouseX, int mouseY)
         {
             setCollapsed(!collapsed);
             updateContentHeight();
@@ -545,10 +552,12 @@ public class AchievementsList extends AbstractWidget
 
         private final Achievement achievement;
         private final boolean isAchievementUnlocked;
+        private final boolean canBePinned;
+        private boolean isPinned;
 
         private final Component titleComponent;
         private final @Nullable Component unlockTimeComponent;
-        private final MutableComponent progressComponent;
+        private final Component progressComponent;
         private final Component descriptionComponent;
 
         public AchievementCard(Achievement achievement)
@@ -557,6 +566,9 @@ public class AchievementsList extends AbstractWidget
 
             this.achievement = achievement;
 
+            canBePinned = PinnedAchievements.canPin(scathaPro, achievement);
+            isPinned = scathaPro.getProfileData().pinnedAchievements.isPinned(achievement);
+
 
             UnlockedAchievement unlockedAchievement = scathaPro.getProfileData().unlockedAchievements.getFor(achievement);
             isAchievementUnlocked = unlockedAchievement != null;
@@ -564,20 +576,10 @@ public class AchievementsList extends AbstractWidget
 
             TextColor contrastableGray = TextUtil.contrastableGray(scathaPro);
 
-            Component achievementTypeComponent = (
-                achievement.type.typeName != null
-                    ? Component.empty().append("[").append(achievement.type.getNameComponent()).append("] ")
-                    : CommonComponents.EMPTY
-            );
-            Component achievementNameComponent = Component.literal(achievement.achievementName);
+            titleComponent = AchievementRenderingUtil.buildAchievementTitleComponent(achievement, isAchievementUnlocked, false);
 
             if (isAchievementUnlocked)
             {
-                achievementTypeComponent = Component.empty().append(achievementTypeComponent)
-                    .withColor(TextColor.GREEN);
-                achievementNameComponent = Component.empty().append(achievementNameComponent)
-                    .withStyle(Style.EMPTY.withColor(TextColor.GREEN).withBold(true));
-
                 // Unlock time
                 unlockTimeComponent = Component.literal(
                     TimeUtil.formatDateTime(scathaPro.config, unlockedAchievement.unlockTimestamp)
@@ -585,52 +587,27 @@ public class AchievementsList extends AbstractWidget
             }
             else unlockTimeComponent = null;
 
-            titleComponent = Component.empty().append(achievementTypeComponent).append(achievementNameComponent);
-
-            if (detailsHidden)
-            {
-                progressComponent = Component.empty().withColor(TextColor.YELLOW)
-                    .append(Component.literal("?").withStyle(Style.EMPTY.withObfuscated(true)))
-                    .append("/")
-                    .append(Component.literal("?").withStyle(Style.EMPTY.withObfuscated(true)));
-            }
-            else
-            {
-                if (isAchievementUnlocked)
-                {
-                    progressComponent = Component.empty().withColor(TextColor.GREEN);
-                    if (achievement.isRepeatable && repeatCountShown)
-                    {
-                        if (achievement.getProgress() >= 0.01f)
-                        {
-                            progressComponent.append(unlockedAchievement.getRepeatCountUnlockComponent())
-                                .append(Component.literal(" " + TextUtil.numberToString(achievement.getClampedProgress(), 2, false, RoundingMode.FLOOR))
-                                    .setStyle(UnlockedAchievement.repeatStyle));
-                        }
-                        else
-                        {
-                            progressComponent.append(unlockedAchievement.getRepeatCountUnlockComponent())
-                                .append(" " + TextUtil.numberToString(achievement.goal, 2));
-                        }
-                    }
-                    else progressComponent.append(TextUtil.numberToString(achievement.goal, 2));
-                }
-                else progressComponent = Component.empty().withColor(TextColor.YELLOW)
-                    .append(TextUtil.numberToString(Math.min(achievement.getClampedProgress(), achievement.goal), 2, false, RoundingMode.FLOOR));
-
-                progressComponent.append("/" + TextUtil.numberToString(achievement.goal, 2));
-            }
+            progressComponent = AchievementRenderingUtil.buildProgressComponent(
+                achievement, unlockedAchievement, detailsHidden, repeatCountShown
+            );
 
             if (detailsHidden) descriptionComponent = Component.literal(achievement.description.replaceAll("\\S", "?"))
-                .withStyle(Style.EMPTY
-                    //? if >= 26.2 {
-                    .withColor(contrastableGray)
-                    //? } else {
-                    /*.withColor(   contrastableGray)
-                    *///? }
-                    .withObfuscated(true)
-                );
+                .withStyle(Style.EMPTY.withColor(contrastableGray).withObfuscated(true));
             else descriptionComponent = Component.literal(achievement.description).withColor(contrastableGray);
+        }
+
+        @Override
+        public void onClicked(int mouseX, int mouseY)
+        {
+            if ((canBePinned || isPinned) && getPinRectangle().containsPoint(mouseX, mouseY))
+            {
+                PinnedAchievements pinnedAchievements = scathaPro.getProfileData().pinnedAchievements;
+                isPinned = !pinnedAchievements.isPinned(achievement);
+                if (isPinned) pinnedAchievements.pin(achievement);
+                else pinnedAchievements.unpin(achievement);
+                scathaPro.persistentData.save();
+                playButtonClickSound(scathaPro.minecraft.getSoundManager());
+            }
         }
 
         @Override
@@ -638,33 +615,77 @@ public class AchievementsList extends AbstractWidget
         {
             int scrolledY = getScrolledY();
 
+            boolean isPinRendered = (canBePinned && isHovered) || isPinned;
+            ScreenRectangle pinRectangle = getPinRectangle();
+            int pinRequiredWidth = isPinRendered ? pinRectangle.width() + 4 : 0;
+
+            ScreenRectangle unlockTimeRectangle;
+            if (unlockTimeComponent != null)
+            {
+                int unlockTimeWidth = font.width(unlockTimeComponent);
+                unlockTimeRectangle = new ScreenRectangle(
+                    entryX + entryWidth - CARD_PADDING - unlockTimeWidth - pinRequiredWidth,
+                    scrolledY + CARD_PADDING,
+                    unlockTimeWidth,
+                    font.lineHeight
+                );
+            }
+            else unlockTimeRectangle = null;
+
             // Background
 
-            guiGraphics.fill(entryX, scrolledY, entryX + entryWidth, scrolledY + entryHeight, 0xA008080A);
+            AchievementRenderingUtil.extractBackground(guiGraphics, entryX, scrolledY, entryWidth, entryHeight);
 
             // Achievement name
 
-            int maxNameWidth = entryWidth - CARD_PADDING * 2 - (unlockTimeComponent != null ? font.width(unlockTimeComponent) + 4 : 0);
-            extractScrollingText(guiGraphics, titleComponent, entryX + CARD_PADDING, scrolledY + CARD_PADDING, maxNameWidth);
+            int maxNameWidth = entryWidth - CARD_PADDING * 2
+                - (unlockTimeRectangle != null ? unlockTimeRectangle.width() + 4 : 0)
+                - pinRequiredWidth;
+            AchievementRenderingUtil.extractScrollingText(guiGraphics, font,
+                titleComponent, entryX + CARD_PADDING, scrolledY + CARD_PADDING, maxNameWidth
+            );
 
             // Unlock time
 
             if (unlockTimeComponent != null)
             {
                 guiGraphics.text(font, unlockTimeComponent,
-                    entryX + entryWidth - CARD_PADDING - font.width(unlockTimeComponent), scrolledY + CARD_PADDING,
+                    unlockTimeRectangle.left(), unlockTimeRectangle.top(),
                     Util.Color.WHITE, true
+                );
+            }
+
+            // Pin
+
+            if (isPinRendered)
+            {
+                boolean isPinHovered = pinRectangle.containsPoint(mouseX, mouseY);
+                if (isPinHovered)
+                {
+                    guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
+                    guiGraphics.setTooltipForNextFrame(
+                        TextUtil.tooltipComponent(scathaPro, isPinned ? "Unpin" : "Pin to overlay"),
+                        mouseX, mouseY
+                    );
+                }
+                guiGraphics.blit(RenderPipelines.GUI_TEXTURED,
+                    IDENTIFIER_TEXTURE_PIN,
+                    pinRectangle.left(), pinRectangle.top(),
+                    isPinned ? 8 : 0, isPinHovered ? 8 : 0,
+                    pinRectangle.width(), pinRectangle.height(),
+                    8, 8,
+                    16, 16
                 );
             }
 
             // Progress Bar
 
             int progressBarWidth = 300;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, progressBarIdentifier,
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IDENTIFIER_TEXTURE_PROGRESS_BAR,
                 entryX + CARD_PADDING, scrolledY + CARD_PADDING + 24,
-                0, isAchievementUnlocked ? 8 : 0,
+                0, isAchievementUnlocked ? 6 : 0,
                 progressBarWidth, 3,
-                512, 16
+                300, 12
             );
             float progressBarForegroundWidthFloat = progressBarWidth * Mth.clamp(achievement.getProgress() / achievement.goal, 0f, 1f);
             int progressBarForegroundWidth = progressBarForegroundWidthFloat > 0.001f && progressBarForegroundWidthFloat < 1f ? 1 : (int) (progressBarForegroundWidthFloat);
@@ -674,21 +695,21 @@ public class AchievementsList extends AbstractWidget
                 {
                     if (achievement.isRepeatable && repeatCountShown)
                     {
-                        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, progressBarIdentifier,
+                        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IDENTIFIER_TEXTURE_PROGRESS_BAR,
                             entryX + CARD_PADDING, scrolledY + CARD_PADDING + 24,
-                            0, 12,
+                            0, 9,
                             progressBarForegroundWidth, 3,
-                            512, 16
+                            300, 12
                         );
                     }
                 }
                 else
                 {
-                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, progressBarIdentifier,
+                    guiGraphics.blit(RenderPipelines.GUI_TEXTURED, IDENTIFIER_TEXTURE_PROGRESS_BAR,
                         entryX + CARD_PADDING, scrolledY + CARD_PADDING + 24,
-                        0, 4,
+                        0, 3,
                         progressBarForegroundWidth, 3,
-                        512, 16
+                        300, 12
                     );
                 }
             }
@@ -703,25 +724,18 @@ public class AchievementsList extends AbstractWidget
             // Description
 
             int maxDescriptionWidth = entryWidth - CARD_PADDING * 2 - font.width(progressComponent) - 4;
-            extractScrollingText(guiGraphics, descriptionComponent, entryX + CARD_PADDING, scrolledY + CARD_PADDING + 12, maxDescriptionWidth);
+            AchievementRenderingUtil.extractScrollingText(guiGraphics, font,
+                descriptionComponent, entryX + CARD_PADDING, scrolledY + CARD_PADDING + 12, maxDescriptionWidth
+            );
         }
-    }
 
-    private void extractScrollingText(@NonNull GuiGraphicsExtractor guiGraphics, @NonNull Component component, int x, int y, int maxWidth)
-    {
-        int overflow = Math.max(font.width(component) - maxWidth, 0);
-        int animatedOffset = overflow != 0 && TEXT_SCROLL_SPEED != 0
-            ? Mth.clamp((int) ((TimeUtil.getEpochMilliseconds() / (1000/ TEXT_SCROLL_SPEED)) % (overflow + TEXT_SCROLL_STAY_DURATION * 2)) - TEXT_SCROLL_STAY_DURATION, 0, overflow)
-            : 0;
-        if (overflow != 0)
+        private ScreenRectangle getPinRectangle()
         {
-            guiGraphics.enableScissor(x, y, x + maxWidth, y + font.lineHeight);
+            return new ScreenRectangle(
+                entryX + entryWidth - CARD_PADDING - 8, getScrolledY() + CARD_PADDING - 1,
+                8, 8
+            );
         }
-        guiGraphics.text(font, component,
-            x - animatedOffset, y,
-            Util.Color.WHITE, true
-        );
-        if (overflow != 0) guiGraphics.disableScissor();
     }
 
 

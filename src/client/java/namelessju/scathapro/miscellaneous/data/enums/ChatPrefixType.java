@@ -2,7 +2,7 @@ package namelessju.scathapro.miscellaneous.data.enums;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.miscellaneous.data.CachedComponentProvider;
-import namelessju.scathapro.miscellaneous.data.IDisplayable;
+import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.UnicodeSymbol;
 import net.minecraft.network.chat.Component;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.function.Function;
 
-public enum ChatPrefixType implements IDisplayable
+public enum ChatPrefixType implements DisplayNameProvider
 {
     FULL_NAME_BRACKETS("Full Name (Brackets)",
         scathaPro -> Component.literal("[" + scathaPro.getModDisplayName() + "] ").withColor(TextColor.GRAY)

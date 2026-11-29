@@ -1,8 +1,11 @@
 package namelessju.scathapro.util;
 
 import namelessju.scathapro.ScathaPro;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
@@ -49,6 +52,7 @@ public class TextUtil
     public static Float parseFloat(@NonNull String floatString)
     {
         floatString = floatString.trim();
+        if (floatString.isEmpty()) return null;
         char lastCharLowerCase = Character.toLowerCase(floatString.charAt(floatString.length() - 1));
         if (lastCharLowerCase == 'f') return null;
 
@@ -314,11 +318,7 @@ public class TextUtil
             MutableComponent charComponent = Component.literal(String.valueOf(c));
             if (c != ' ')
             {
-                //? if >= 26.2 {
                 charComponent.withColor(orderedColors[formattingIndex]);
-                //? } else {
-                /*charComponent.withStyle(orderedColors[formattingIndex]);
-                *///? }
                 formattingIndex = (formattingIndex + 1) % orderedColors.length;
             }
             component.append(charComponent);
@@ -329,6 +329,50 @@ public class TextUtil
     public static @NonNull Component getRainbowText(@NonNull String text)
     {
         return getColorSeriesText(text, RAINBOW_TEXT_COLORS);
+    }
+
+    public static Component tooltipComponent(ScathaPro scathaPro, String text)
+    {
+        return tooltipComponent(scathaPro, Component.literal(text));
+    }
+
+    public static Component tooltipComponent(ScathaPro scathaPro, Component component)
+    {
+        return Component.empty()
+            .withColor(TextUtil.contrastableGray(scathaPro))
+            .append(component);
+    }
+
+    public static Tooltip tooltip(ScathaPro scathaPro, String text)
+    {
+        return Tooltip.create(tooltipComponent(scathaPro, Component.literal(text)));
+    }
+
+    public static Tooltip tooltip(ScathaPro scathaPro, Component component)
+    {
+        return Tooltip.create(tooltipComponent(scathaPro, component));
+    }
+
+    public static Component componentButton(String text, Component tooltip, ClickEvent clickEvent)
+    {
+        return Component.literal("[" + text + "]")
+            .setStyle(Style.EMPTY
+                .withColor(TextColor.GREEN)
+                .withHoverEvent(new HoverEvent.ShowText(tooltip))
+                .withClickEvent(clickEvent)
+            );
+    }
+
+    public static Component componentButtonUncolored(String text, Component tooltip, ClickEvent clickEvent)
+    {
+        return Component.empty()
+            .setStyle(Style.EMPTY
+                .withHoverEvent(new HoverEvent.ShowText(tooltip))
+                .withClickEvent(clickEvent)
+            )
+            .append("[")
+            .append(Component.literal(text).setStyle(Style.EMPTY.withUnderlined(true)))
+            .append("]");
     }
 
 

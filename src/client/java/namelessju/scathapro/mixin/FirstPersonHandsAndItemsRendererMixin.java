@@ -23,11 +23,7 @@ import net.minecraft.client.renderer.ItemInHandRenderer;
 public abstract class FirstPersonHandsAndItemsRendererMixin
 {
     @Inject(
-        //? if >= 26.2 {
         method = "submitHandsWithItems",
-        //? } else {
-        /*method = "renderHandsWithItems",
-        *///? }
         at = @At("HEAD"),
         cancellable = true
     )

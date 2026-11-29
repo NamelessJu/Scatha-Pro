@@ -1,9 +1,9 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.IDisplayable;
+import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum SecondaryWormStatsType implements IDisplayable
+public enum SecondaryWormStatsType implements DisplayNameProvider
 {
     PER_LOBBY("Lobby"),
     PER_SESSION("Game Session"),

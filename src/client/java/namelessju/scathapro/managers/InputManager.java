@@ -15,9 +15,9 @@ import java.util.List;
 
 public class InputManager
 {
-    public final KeyMapping.Category mainCategory = KeyMapping.Category.register(ScathaPro.getIdentifier("main"));
-    public final KeyMapping.Category playerRotationCategory = KeyMapping.Category.register(ScathaPro.getIdentifier("player_rotation"));
-    public final KeyMapping.Category miscellaneousCategory = KeyMapping.Category.register(ScathaPro.getIdentifier("miscellaneous"));
+    public final KeyMapping.Category mainCategory = KeyMapping.Category.register(ScathaPro.identifier("main"));
+    public final KeyMapping.Category playerRotationCategory = KeyMapping.Category.register(ScathaPro.identifier("player_rotation"));
+    public final KeyMapping.Category miscellaneousCategory = KeyMapping.Category.register(ScathaPro.identifier("miscellaneous"));
 
 
     private final List<KeyMapping> keyMappings = Lists.newArrayList();
@@ -38,6 +38,8 @@ public class InputManager
 
     public final KeyMapping skipGamblingReelKeyMapping
         = registerKeyMapping("cancelScathaDropsSlotMachine", miscellaneousCategory);
+    public final KeyMapping markLocationKeyMapping
+        = registerKeyMapping("markLocation", miscellaneousCategory);
 
 
     private final ScathaPro scathaPro;
@@ -113,6 +115,11 @@ public class InputManager
                 skipGamblingReelDoubleClickTickTimer = 0;
             }
             else skipGamblingReelDoubleClickTickTimer = 20;
+        }
+
+        while (markLocationKeyMapping.consumeClick())
+        {
+            scathaPro.waypointsManager.markPosition();
         }
     }
 

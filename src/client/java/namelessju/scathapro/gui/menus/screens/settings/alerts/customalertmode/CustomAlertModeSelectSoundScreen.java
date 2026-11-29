@@ -10,7 +10,6 @@ import namelessju.scathapro.gui.menus.framework.widgets.lists.ScathaProGuiList;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -76,7 +75,7 @@ public class CustomAlertModeSelectSoundScreen extends ScathaProLayoutScreen
                     (_, value) -> soundSourceAlertMode = value
                 ),
             new CycleButton.Builder<>(value -> Component.literal(value.alertName), () -> alert)
-                .withValues(Lists.newArrayList(scathaPro.alertManager))
+                .withValues(Lists.newArrayList(scathaPro.alerts))
                 .create(160, 0, 150, 20, Component.literal("Source"),
                     (_, value) -> soundSourceAlert = value
                 )
@@ -100,9 +99,10 @@ public class CustomAlertModeSelectSoundScreen extends ScathaProLayoutScreen
                 Button.builder(Component.literal("Saved Custom Sound"), _ -> {
                     editData.newSoundSourceAlertMode = scathaPro.alertModeManager.customMode;
                     onClose();
-                }).size(310, 20).tooltip(Tooltip.create(
-                    Component.literal("The custom sound that was\nlast used for this alert").withColor(TextColor.GRAY)
-                )).build()
+                })
+                .size(310, 20)
+                .tooltip(tooltip("The custom sound that was\nlast used for this alert"))
+                .build()
             ));
         }
         list.addEntry(customFilesNoteEntry = new ScathaProGuiList.Entry(new ScathaProGuiList.Entry.PositionedChild(
@@ -184,7 +184,7 @@ public class CustomAlertModeSelectSoundScreen extends ScathaProLayoutScreen
     @Override
     public void removed()
     {
-        for (Alert alert : scathaPro.alertManager)
+        for (Alert alert : scathaPro.alerts)
         {
             alert.stopSound(scathaPro.soundManager);
         }

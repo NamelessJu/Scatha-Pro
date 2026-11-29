@@ -26,7 +26,7 @@ public class CrawlingDetector
             if (offsetTicks >= 0
                 && offsetTicks % Math.max(scathaPro.config.alerts.crawlingAlertTriggerIntervalTicks.get(), 1) == 0)
             {
-                scathaPro.alertManager.crawlingAlert.play(scathaPro);
+                scathaPro.alerts.crawlingAlert.play(scathaPro);
             }
 
             if (crawlingStartPos == null) crawlingStartPos = player.blockPosition();

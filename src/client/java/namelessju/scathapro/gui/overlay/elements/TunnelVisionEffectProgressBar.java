@@ -11,7 +11,7 @@ import org.jetbrains.annotations.UnknownNullability;
 
 public class TunnelVisionEffectProgressBar extends OverlayElement
 {
-    private static final Identifier textureIdentifier = ScathaPro.getIdentifier("textures/overlay/tunnel_vision_progress_bar.png");
+    private static final Identifier textureIdentifier = ScathaPro.identifier("textures/overlay/main/tunnel_vision_progress_bar.png");
 
     private final int width;
     private final int height;

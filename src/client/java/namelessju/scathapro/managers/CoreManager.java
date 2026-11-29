@@ -109,6 +109,14 @@ public class CoreManager
 
     public void init()
     {
+        scathaPro.config.alerts.antiSleepAlertEnabled.onValueChanged(configValue -> {
+            if (configValue.get())
+            {
+                antiSleepAlertTickTimer = 0;
+                setRandomAntiSleepAlertTriggerMinutes();
+            }
+        });
+
         Runnable unconnectedProfileDataCheck = () -> {
             if (scathaPro.persistentDataProfileManager.currentProfileData().unconnectedDataImportShown.get())
                 return;
@@ -154,10 +162,10 @@ public class CoreManager
         scathaDropsDetector.reset();
     }
 
-    public void setRandomAntiSleepAlertTriggerMinutes()
+    private void setRandomAntiSleepAlertTriggerMinutes()
     {
-        int intervalMax = scathaPro.config.alerts.antiSleepAlertIntervalMax.get() * 20 * 60;
-        int intervalMin = scathaPro.config.alerts.antiSleepAlertIntervalMin.get() * 20 * 60;
+        int intervalMin = scathaPro.config.alerts.antiSleepAlertIntervalMinutes.min() * 20 * 60;
+        int intervalMax = scathaPro.config.alerts.antiSleepAlertIntervalMinutes.max() * 20 * 60;
         nextAntiSleepAlertTriggerTickCount = intervalMin + (intervalMax > intervalMin ? Util.random.nextInt(intervalMax - intervalMin) : 0);
     }
 
@@ -171,7 +179,7 @@ public class CoreManager
     {
         int currentKills = getProfileData().stonewormKills.get();
         if (currentKills >= 0) getProfileData().stonewormKills.set(currentKills + 1);
-        scathaPro.secondaryStatsManager.addRegularWormKill();
+        scathaPro.secondaryStatsManager.addStonewormKill();
     }
 
     public void addScathaKill()
@@ -323,7 +331,7 @@ public class CoreManager
         aprilFoolsJokeRevealTickTimer--;
         if (aprilFoolsJokeRevealTickTimer > 0) return; // timer isn't finished
 
-        scathaPro.alertManager.scathaPetDropAlert.stopSound(scathaPro.soundManager);
+        scathaPro.alerts.scathaPetDropAlert.stopSound(scathaPro.soundManager);
         scathaPro.itemPopupRenderer.clear();
 
         scathaPro.minecraft.gui.hud.setTimes(3, 60, 20);
@@ -401,7 +409,7 @@ public class CoreManager
                     && OldLobbyAlertTriggerMode.ON_JOIN.isActive(scathaPro.config)
                     && day >= scathaPro.config.alerts.oldLobbyAlertTriggerDay.get())
                 {
-                    scathaPro.alertManager.oldLobbyAlert.play(scathaPro);
+                    scathaPro.alerts.oldLobbyAlert.play(scathaPro);
                     lastOldLobbyAlertTriggerDay = day;
                 }
                 lastCrystalHollowsDay = day;
@@ -431,7 +439,7 @@ public class CoreManager
             {
                 if (wormSpawnCooldownRunningBefore)
                 {
-                    scathaPro.alertManager.wormSpawnCooldownEndAlert.play(scathaPro);
+                    scathaPro.alerts.wormSpawnCooldownEndAlert.play(scathaPro);
                 }
                 wormSpawnCooldownRunningBefore = false;
                 wormSpawnCooldownStartTime = -1;
@@ -499,7 +507,7 @@ public class CoreManager
                 tunnelVisionReadyTime = -1L;
                 if (scathaPro.hypixelContextManager.isInCrystalHollows())
                 {
-                    scathaPro.alertManager.tunnelVisionReadyAlert.play(scathaPro);
+                    scathaPro.alerts.tunnelVisionReadyAlert.play(scathaPro);
                 }
             }
         }
@@ -523,7 +531,7 @@ public class CoreManager
                 if (nextAntiSleepAlertTriggerTickCount > 0)
                 {
                     boolean isOtherAlertPlaying = false;
-                    for (Alert alert : scathaPro.alertManager)
+                    for (Alert alert : scathaPro.alerts)
                     {
                         // also checks itself but that's okay
                         if (alert.isSoundPlaying(scathaPro.soundManager))
@@ -534,7 +542,7 @@ public class CoreManager
                     }
                     if (!isOtherAlertPlaying)
                     {
-                        scathaPro.alertManager.antiSleepAlert.play(scathaPro);
+                        scathaPro.alerts.antiSleepAlert.play(scathaPro);
                     }
                     antiSleepAlertTickTimer = 0;
                 }

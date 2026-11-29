@@ -211,6 +211,7 @@ public class DevCommand extends ScathaProCommand
             .then(buildCompareVersionsTrigger())
             .then(buildItemPopupTrigger(buildContext))
             .then(buildScathaDropRollTrigger())
+            .then(buildScathaCoordsMessageTrigger())
         );
     }
 
@@ -255,8 +256,8 @@ public class DevCommand extends ScathaProCommand
                         Alert alert;
                         try
                         {
-                            Field alertField = scathaPro.alertManager.getClass().getDeclaredField(alertFieldName);
-                            alert = (Alert) alertField.get(scathaPro.alertManager);
+                            Field alertField = scathaPro.alerts.getClass().getDeclaredField(alertFieldName);
+                            alert = (Alert) alertField.get(scathaPro.alerts);
                         }
                         catch (Exception e)
                         {
@@ -380,6 +381,19 @@ public class DevCommand extends ScathaProCommand
                         return Command.SINGLE_SUCCESS;
                     })
                 )
+            );
+    }
+
+    private <T> LiteralArgumentBuilder<T> buildScathaCoordsMessageTrigger()
+    {
+        return LiteralArgumentBuilder.<T>literal("scathaCoords")
+            .executes(getMissingArgumentsCommand())
+            .then(RequiredArgumentBuilder.<T, String>argument("playerName", StringArgumentType.greedyString())
+                .executes(context -> {
+                    String playerName = StringArgumentType.getString(context, "playerName");
+                    scathaPro.chatManager.sendChatMessage(Constants.generatePartyChatTestMessage(playerName, "Scatha: 0 64 0"), false);
+                    return Command.SINGLE_SUCCESS;
+                })
             );
     }
 

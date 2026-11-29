@@ -105,7 +105,7 @@ public class PlayerHeadRenderingReplacementManager
             }
         }
 
-        if (!isScatha && config.worms.revertRegularWormTexture.get())
+        if (!isScatha && config.worms.revertStonewormTexture.get())
         {
             if (isHead) return scathaHeadProfile;
             else return scathaTailProfile;

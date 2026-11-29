@@ -6,16 +6,17 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
-import java.util.function.Consumer;
 import java.util.function.Function;
 
-public class IntegerSlider extends ScathaProSlider<Integer>
+public class IntegerSlider extends ScathaProSlider<Integer, IntegerSlider>
 {
     public static final Function<Integer, Component> COMPONENT_SUPPLIER = value -> Component.literal(Integer.toString(value));
     public static final Function<Integer, Component> SECONDS_COMPONENT_SUPPLIER
         = value -> Component.empty().append(COMPONENT_SUPPLIER.apply(value)).append("s");
     public static final Function<Integer, Component> SECONDS_COMPONENT_SUPPLIER_WITH_OFF
         = value -> value > 0 ? SECONDS_COMPONENT_SUPPLIER.apply(value) : CommonComponents.OPTION_OFF;
+    public static final Function<Integer, Component> MINUTES_COMPONENT_SUPPLIER
+        = value -> Component.empty().append(COMPONENT_SUPPLIER.apply(value)).append(" min");
 
     private final int min;
     private final int max;
@@ -25,13 +26,19 @@ public class IntegerSlider extends ScathaProSlider<Integer>
         int x, int y, int width, int height,
         @NotNull Component name,
         int min, int max, int initialValue,
-        @NotNull Consumer<Integer> onValueChanged
+        @NotNull ValueChangeListener<Integer, IntegerSlider> valueChangeListener
     )
     {
-        super(x, y, width, height, name, COMPONENT_SUPPLIER, onValueChanged);
+        super(x, y, width, height, name, COMPONENT_SUPPLIER, valueChangeListener);
         this.min = min;
         this.max = max;
         setMappedValue(initialValue);
+    }
+
+    @Override
+    protected IntegerSlider self()
+    {
+        return this;
     }
 
     public IntegerSlider setStepSize(int stepSize)

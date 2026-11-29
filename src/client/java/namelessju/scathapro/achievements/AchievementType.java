@@ -10,25 +10,27 @@ import org.jspecify.annotations.Nullable;
 
 public enum AchievementType
 {
-    NORMAL(null, null, LockedVisibility.VISIBLE, null),
-    SECRET("Secret", Style.EMPTY.withColor(TextColor.AQUA), LockedVisibility.TITLE_ONLY,
+    NORMAL(null, null, null, LockedVisibility.VISIBLE, null),
+    SECRET("Secret", "S", Style.EMPTY.withColor(TextColor.AQUA), LockedVisibility.TITLE_ONLY,
         SoundData.scathaPro("achievements.unlock", 0.9f, 0.749154f)),
-    BONUS("BONUS", Style.EMPTY.withColor(TextColor.YELLOW), LockedVisibility.HIDDEN,
+    BONUS("BONUS", "B", Style.EMPTY.withColor(TextColor.YELLOW), LockedVisibility.HIDDEN,
         SoundData.vanilla("ui.toast.challenge_complete", 0.75f, 1.259921f)),
-    HIDDEN("HIDDEN", Style.EMPTY.withColor(TextColor.RED), LockedVisibility.HIDDEN,
+    HIDDEN("HIDDEN", "H", Style.EMPTY.withColor(TextColor.RED), LockedVisibility.HIDDEN,
         SoundData.vanilla("ui.toast.challenge_complete", 0.75f, 0.749154f)),
-    LEGACY("LEGACY", Style.EMPTY.withColor(TextColor.DARK_PURPLE), LockedVisibility.HIDDEN, null);
+    LEGACY("LEGACY", "L", Style.EMPTY.withColor(TextColor.DARK_PURPLE), LockedVisibility.HIDDEN, null);
 
     private static final SoundData DEFAULT_UNLOCK_SOUND = SoundData.scathaPro("achievements.unlock", 0.9f, 1f);
 
     public final @Nullable String typeName;
+    public final @Nullable String typeNameShort;
     public final @Nullable Style style;
     public final AchievementType.@NonNull LockedVisibility lockedVisibility;
     private final @Nullable SoundData unlockSound;
 
-    AchievementType(@Nullable String typeName, @Nullable Style style, AchievementType.@NonNull LockedVisibility lockedVisibility, @Nullable SoundData unlockSound)
+    AchievementType(@Nullable String typeName, @Nullable String typeNameShort, @Nullable Style style, AchievementType.@NonNull LockedVisibility lockedVisibility, @Nullable SoundData unlockSound)
     {
         this.typeName = typeName;
+        this.typeNameShort = typeNameShort;
         this.style = style;
         this.lockedVisibility = lockedVisibility;
         this.unlockSound = unlockSound;
@@ -44,6 +46,12 @@ public enum AchievementType
     {
         if (typeName == null) return CommonComponents.EMPTY;
         return Component.literal(typeName).setStyle(style != null ? style : Style.EMPTY);
+    }
+
+    public @NonNull Component getShortNameComponent()
+    {
+        if (typeNameShort == null) return CommonComponents.EMPTY;
+        return Component.literal(typeNameShort).setStyle(style != null ? style : Style.EMPTY);
     }
 
     @Override

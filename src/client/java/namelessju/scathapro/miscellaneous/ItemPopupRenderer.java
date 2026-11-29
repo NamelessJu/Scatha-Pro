@@ -23,8 +23,6 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-//? if <= 26.1.2
-//import net.minecraft.client.renderer.RenderBuffers;
 //? if >= 26.3 {
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTexture;
@@ -73,26 +71,14 @@ public class ItemPopupRenderer
     public void render(ProjectionMatrixBuffer hud3dProjectionMatrixBuffer, Projection hudProjection,
                        SubmitNodeStorage submitNodeStorage, DeltaTracker deltaTracker,
                        FeatureRenderDispatcher featureRenderDispatcher
-                       //? if <= 26.1.2
-                       //, RenderBuffers renderBuffers
     )
     {
         if (itemStack == null || animationTicksRemaining <= 0) return;
-        //? if >= 26.2 {
         GpuTexture depthTexture = minecraft.gameRenderer.mainRenderTarget().getDepthTexture();
-        //? } else {
-        /*GpuTexture depthTexture = minecraft.getMainRenderTarget().getDepthTexture();
-        *///? }
         if (depthTexture == null) return;
 
         RenderSystem.setProjectionMatrix(hud3dProjectionMatrixBuffer.getBuffer(hudProjection), ProjectionType.PERSPECTIVE);
-        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(depthTexture,
-            //? if >= 26.2 {
-            RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE
-            //? } else {
-            /*1D
-            *///? }
-        );
+        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(depthTexture, RenderSystem.DEFAULT_DEPTH_CLEAR_VALUE);
 
         renderItem(submitNodeStorage, deltaTracker.getGameTimeDeltaPartialTick(true));
 
@@ -126,11 +112,8 @@ public class ItemPopupRenderer
                     renderPass.close();
                 }
             }
-        //? } else if >= 26.2 {
+        //? } else {
         /*featureRenderDispatcher.renderAllFeatures(submitNodeStorage);
-        *///? } else {
-        /*featureRenderDispatcher.renderAllFeatures();
-        renderBuffers.bufferSource().endBatch();
         *///? }
     }
 
@@ -182,13 +165,7 @@ public class ItemPopupRenderer
         ));
         rotate(poseStack, Axis.XP, 6f * Mth.cos(progress * 8f));
         rotate(poseStack, Axis.ZP, 6f * Mth.cos(progress * 8f));
-        minecraft.gameRenderer
-            //? if >= 26.2 {
-            .lighting()
-            //? } else {
-            /*.getLighting()
-            *///? }
-            .setupFor(Lighting.Entry.ITEMS_3D);
+        minecraft.gameRenderer.lighting().setupFor(Lighting.Entry.ITEMS_3D);
         ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
         minecraft.getItemModelResolver().updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.FIXED, minecraft.level, null, 0);
         itemStackRenderState.submit(poseStack, submitNodeCollector, 15728880, OverlayTexture.NO_OVERLAY, 0);

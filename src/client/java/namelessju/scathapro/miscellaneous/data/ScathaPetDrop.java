@@ -52,7 +52,7 @@ public class ScathaPetDrop
 
     private void playEffects(ScathaPro scathaPro)
     {
-        scathaPro.alertManager.scathaPetDropAlert.play(scathaPro,
+        scathaPro.alerts.scathaPetDropAlert.play(scathaPro,
             Component.literal(rarity.rarityName.toUpperCase()).setStyle(rarity.style)
         );
 

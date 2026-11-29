@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.gui.menus.framework.widgets.ImageButton;
 import namelessju.scathapro.gui.menus.screens.AchievementListScreen;
+import namelessju.scathapro.util.TextUtil;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -45,15 +45,16 @@ public abstract class PauseScreenMixin extends Screen
     @Inject(method = "createPauseMenu", at = @At("RETURN"))
     private void afterCreatePauseMenu(CallbackInfo ci)
     {
-        if (!ScathaPro.instance().config.miscellaneous.showScathaProMenuButtons.get()) return;
+        ScathaPro scathaPro = ScathaPro.instance();
+        if (!scathaPro.config.miscellaneous.showScathaProMenuButtons.get()) return;
         if (advancementsButton == null) return;
 
         scathaProAchievementsButton = new ImageButton(
             0, 0, 0, 0, ScathaPro.MOD_ICON,
-            _ -> minecraft.gui.setScreen(new AchievementListScreen(ScathaPro.instance(), this))
+            _ -> minecraft.gui.setScreen(new AchievementListScreen(scathaPro, this))
         );
-        scathaProAchievementsButton.setTooltip(Tooltip.create(
-            Component.literal(ScathaPro.instance().getModDisplayName() + " Achievements")
+        scathaProAchievementsButton.setTooltip(TextUtil.tooltip(scathaPro,
+            Component.literal(scathaPro.getModDisplayName() + " Achievements")
         ));
         addRenderableWidget(scathaProAchievementsButton);
         setAchievementsButtonRectangle();

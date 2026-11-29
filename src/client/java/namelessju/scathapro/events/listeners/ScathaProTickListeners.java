@@ -5,6 +5,7 @@ import namelessju.scathapro.UpdateChecker;
 import namelessju.scathapro.achievements.Achievement;
 import namelessju.scathapro.events.ScathaProEvents;
 import namelessju.scathapro.parsing.ScoreboardParser;
+import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -56,17 +57,14 @@ public final class ScathaProTickListeners
                 String bestiaryCommand = "/be Stoneworm";
                 scathaPro.chatManager.sendChatMessage(
                     Component.literal("Open the Stoneworm bestiary once to load previous worm kills into the overlay!")
-                        .setStyle(Style.EMPTY
-                            //? if >= 26.2 {
-                            .withColor(TextColor.YELLOW)
-                            //? } else {
-                            /*.withColor(   TextColor.YELLOW)
-                            *///? }
-                            .withHoverEvent(new HoverEvent.ShowText(
-                                Component.literal("Click to run:\n" + bestiaryCommand).withColor(TextColor.GRAY)
-                            ))
-                            .withClickEvent(new ClickEvent.RunCommand(bestiaryCommand))
-                        )
+                        .withColor(TextColor.YELLOW)
+                );
+                scathaPro.chatManager.sendChatMessage(
+                    TextUtil.componentButton(
+                        "Open Bestiary",
+                        TextUtil.tooltipComponent(scathaPro, bestiaryCommand), new ClickEvent.RunCommand(bestiaryCommand)
+                    ),
+                    false
                 );
             }
 
@@ -74,16 +72,15 @@ public final class ScathaProTickListeners
 
             if (scathaPro.config.sounds.muteCrystalHollowsSounds.get())
             {
-                String settingsCommand = "/" + scathaPro.mainCommand.getCommandName() + " settings";
                 scathaPro.chatManager.sendChatMessage(Component.empty().withColor(TextColor.GRAY)
                     .append("Reminder: You've muted Crystal Hollows sounds! Only " + scathaPro.getModDisplayName()
                         + " sounds will play - you can disable this in ")
-                    .append(Component.literal(settingsCommand).setStyle(Style.EMPTY
+                    .append(Component.literal("the mod settings").setStyle(Style.EMPTY
                         .withUnderlined(true)
                         .withHoverEvent(new HoverEvent.ShowText(
                             Component.literal("Open " + scathaPro.getModDisplayName() + " settings").withColor(TextColor.GRAY)
                         ))
-                        .withClickEvent(new ClickEvent.RunCommand(settingsCommand))
+                        .withClickEvent(new ClickEvent.RunCommand("/" + scathaPro.mainCommand.getCommandName() + " settings"))
                     ))
                     .append("!")
                 );
@@ -123,7 +120,7 @@ public final class ScathaProTickListeners
                     int triggerValue = scathaPro.config.alerts.highHeatAlertTriggerValue.get();
                     if (newHeat >= triggerValue && scathaPro.coreManager.lastHeat >= 0 && scathaPro.coreManager.lastHeat < triggerValue)
                     {
-                        scathaPro.alertManager.highHeatAlert.play(scathaPro);
+                        scathaPro.alerts.highHeatAlert.play(scathaPro);
                     }
                 }
 

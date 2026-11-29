@@ -3,8 +3,8 @@ package namelessju.scathapro.gui.menus.widgets;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.alerts.alertmodes.customalertmode.CustomAlertModeManager;
 import namelessju.scathapro.files.customalertmode.CustomAlertModeMeta;
+import namelessju.scathapro.gui.menus.framework.screens.InfoMessageScreen;
 import namelessju.scathapro.gui.menus.framework.widgets.lists.ScathaProGuiList;
-import namelessju.scathapro.gui.menus.screens.InfoMessageScreen;
 import namelessju.scathapro.gui.menus.screens.settings.alerts.customalertmode.CustomAlertModeEditScreen;
 import namelessju.scathapro.gui.menus.screens.settings.alerts.customalertmode.CustomAlertModeScreen;
 import namelessju.scathapro.util.TimeUtil;
@@ -31,20 +31,23 @@ public class CustomAlertModeList extends ScathaProGuiList
         this.scathaPro = scathaPro;
         this.screen = screen;
 
-        addEntry(new Entry(Button.builder(Component.literal("Create New Custom Alert Mode..."),
-            _ -> {
-                String newModeId = scathaPro.customAlertModeManager.getNewSubModeId();
-                if (newModeId == null)
-                {
-                    minecraft.gui.setScreen(new InfoMessageScreen(CustomAlertModeList.this.screen,
-                        Component.literal("Failed to set up new custom alert mode").withColor(TextColor.RED),
-                        Component.literal("Generating a new unique ID failed!\n(Exceeded maximum number of tries)")
-                    ));
-                    return;
+        addEntry(new Entry(new Entry.PositionedChild(
+            Button.builder(Component.literal("Create New Custom Alert Mode..."),
+                _ -> {
+                    String newModeId = scathaPro.customAlertModeManager.getNewSubModeId();
+                    if (newModeId == null)
+                    {
+                        minecraft.gui.setScreen(new InfoMessageScreen(CustomAlertModeList.this.screen,
+                            Component.literal("Failed to set up new custom alert mode").withColor(TextColor.RED),
+                            Component.literal("Generating a new unique ID failed!\n(Exceeded maximum number of tries)")
+                        ));
+                        return;
+                    }
+                    minecraft.gui.setScreen(new CustomAlertModeEditScreen(scathaPro, CustomAlertModeList.this.screen, newModeId));
                 }
-                minecraft.gui.setScreen(new CustomAlertModeEditScreen(scathaPro, CustomAlertModeList.this.screen, newModeId));
-            }
-        ).bounds(0, 5, getRowWidth(), 20).build()));
+            ).size(200, 20).build(),
+            getRowWidth()/2, 5, true
+        )));
 
 
         CustomAlertModeManager manager = scathaPro.customAlertModeManager;

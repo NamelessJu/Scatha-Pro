@@ -4,12 +4,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.MultiLineTextWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import org.apache.commons.compress.utils.Lists;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.List;
@@ -53,10 +58,46 @@ public class ScathaProGuiList extends ContainerObjectSelectionList<ScathaProGuiL
         return super.addEntry(entry, height);
     }
 
+    public <T extends AbstractWidget> T addCentered(T widget)
+    {
+        return addCentered(widget, defaultEntryHeight);
+    }
+
+    public <T extends AbstractWidget> T addCentered(T widget, int height)
+    {
+        addEntry(
+            new Entry(new Entry.PositionedChild(widget, getRowWidth() / 2, widget.getY(), true)),
+            height
+        );
+        return widget;
+    }
+
+    public MultiLineTextWidget addEmptyListHint(String text)
+    {
+        addEntry(new Entry());
+        MultiLineTextWidget textWidget = new MultiLineTextWidget(
+            Component.literal(text).withStyle(Style.EMPTY.withColor(TextColor.GRAY).withItalic(true)),
+            minecraft.font
+        ).setCentered(true);
+        return addCentered(textWidget, textWidget.getHeight());
+    }
+
     @Override
     public void sort(@NonNull Comparator<Entry> comparator)
     {
         super.sort(comparator);
+    }
+
+    public @Nullable Entry getHoveredEntry()
+    {
+        return getHovered();
+    }
+
+    @Override
+    public void clearEntries()
+    {
+        super.clearEntries();
+        setScrollAmount(0f);
     }
 
     public static class Entry extends ContainerObjectSelectionList.Entry<Entry>

@@ -40,7 +40,7 @@ public class DetectedJerry extends DetectedEntity
     @Override
     public void onRegistration()
     {
-        scathaPro.alertManager.jerrySpawnAlert.play(scathaPro, switch (type) {
+        scathaPro.alerts.jerrySpawnAlert.play(scathaPro, switch (type) {
             case GREEN -> Component.literal("Green").withColor(TextColor.GREEN);
             case BLUE -> Component.literal("Blue").withColor(TextColor.BLUE);
             case PURPLE -> Component.literal("Purple").withColor(TextColor.DARK_PURPLE);

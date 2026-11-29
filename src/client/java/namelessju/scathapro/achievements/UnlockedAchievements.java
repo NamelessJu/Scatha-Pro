@@ -64,7 +64,7 @@ public class UnlockedAchievements implements JsonFile.JsonValue
         if (!(jsonElement instanceof JsonArray jsonArray)) return;
         for (JsonElement arrayElement : jsonArray)
         {
-            UnlockedAchievement unlockedAchievement = ACHIEVEMENTS_SERIALIZER.jsonToValue(arrayElement);
+            UnlockedAchievement unlockedAchievement = UNLOCKED_ACHIEVEMENT_SERIALIZER.jsonToValue(arrayElement);
             if (unlockedAchievement != null)
             {
                 add(unlockedAchievement);
@@ -78,14 +78,14 @@ public class UnlockedAchievements implements JsonFile.JsonValue
         JsonArray jsonArray = new JsonArray();
         for (UnlockedAchievement unlockedAchievement : getAll())
         {
-            jsonArray.add(ACHIEVEMENTS_SERIALIZER.valueToJson(unlockedAchievement));
+            jsonArray.add(UNLOCKED_ACHIEVEMENT_SERIALIZER.valueToJson(unlockedAchievement));
         }
         return jsonArray;
     }
 
-    private static final JsonFile.JsonValue.Serializer<UnlockedAchievement, JsonElement> ACHIEVEMENTS_SERIALIZER = new JsonFile.JsonValue.Serializer<>() {
+    private static final JsonFile.JsonValue.Serializer<UnlockedAchievement, JsonElement> UNLOCKED_ACHIEVEMENT_SERIALIZER = new JsonFile.JsonValue.Serializer<>() {
         private final JsonFile.ObjectChildSerializer<Achievement> achievementSerializer
-            = new JsonFile.ObjectChildSerializer<>("achievementID", new JsonFile.EnumSerializer<>(Achievement.class));
+            = new JsonFile.ObjectChildSerializer<>("achievementID", Achievement.SERIALIZER);
         private final JsonFile.ObjectChildSerializer<Long> unlockTimestampSerializer
             = new JsonFile.ObjectChildSerializer<>("unlockedAt", JsonFile.LONG_SERIALIZER);
         private final JsonFile.ObjectChildSerializer<Integer> repeatCountSerializer

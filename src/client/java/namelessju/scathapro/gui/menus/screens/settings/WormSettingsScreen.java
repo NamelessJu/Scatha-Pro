@@ -14,7 +14,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.Layout;
@@ -53,27 +52,11 @@ public class WormSettingsScreen extends ConfigScreen
 
         GridBuilder gridBuilder = new GridBuilder();
 
-        gridBuilder.addFullWidth(booleanConfigButton(
-            "Show Lifetime Left", config.worms.showLifetimeLeft,
-            _ -> Tooltip.create(
-                Component.literal("Displays the amount of seconds left before a worm will despawn above it's nametag")
-                    .withColor(TextColor.GRAY)
-            ), null
-        ));
+        gridBuilder.addFullWidth(settingWidgets.wormsShowLifetimeLeft.build());
 
         gridBuilder.addTitle(Component.literal("Worm Textures"), font);
-        gridBuilder.addFullWidth(booleanConfigButton("Revert Stoneworm Texture", config.worms.revertRegularWormTexture,
-            _ -> Tooltip.create(
-                Component.literal("Replaces the new Stoneworm texture with the old one (= the same as Scathas)")
-                    .withColor(TextColor.GRAY)
-            ), null
-        ));
-        gridBuilder.addFullWidth(booleanConfigButton("Seasonal Worm Textures", config.worms.seasonalWormTexturesEnabled,
-            _ -> Tooltip.create(
-                Component.literal("Replaces the textures for Stoneworms and Scathas with seasonal variants on certain dates, along with some matching particle effects")
-                    .withColor(TextColor.GRAY)
-            ), null
-        ));
+        gridBuilder.addSingleCell(settingWidgets.wormsRevertStonewormTexture.build());
+        gridBuilder.addSingleCell(settingWidgets.wormsSeasonalWormTextures.build());
         gridBuilder.addMultipliedGap(0.5f);
         gridBuilder.addSingleCell(
             new StringWidget(0, minecraft.font.lineHeight, Component.literal("Stoneworm Player Head:"), font),
@@ -91,7 +74,7 @@ public class WormSettingsScreen extends ConfigScreen
             config.worms.scathaPlayerHeadProfile, Constants.scathaHeadTextureDefault
         ));
 
-        gridBuilder.addToContent(layout);
+        gridBuilder.applyToLayout(layout);
 
 
         addDoneButtonFooter();
@@ -311,12 +294,10 @@ public class WormSettingsScreen extends ConfigScreen
             rootElement.arrangeElements();
         }
 
-        //? if >= 26.2 {
         @Override
         public void removeChildren()
         {
             // No!
         }
-        //? }
     }
 }

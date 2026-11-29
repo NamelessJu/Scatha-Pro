@@ -1,9 +1,7 @@
 plugins {
-    // This plugin applies the correct loom variant based on the Minecraft version
     id("dev.kikugie.loom-back-compat")
 }
 
-// DO NOT set group = ...!
 version = "${property("mod.version")}+${sc.current.version}"
 base.archivesName = property("mod.id") as String
 
@@ -15,36 +13,7 @@ val requiredJava: JavaVersion = when {
     else -> JavaVersion.VERSION_1_8
 }
 
-stonecutter {
-    replacements.string(current.parsed <= "26.1.2") {
-        // yeah I shouldn't have switched to TextColor constants yet but I'm stubborn
-        // and want to keep using the objectively better option where possible
-        replace("import net.minecraft.network.chat.*;", "import net.minecraft.ChatFormatting;\nimport net.minecraft.network.chat.*;")
-        replace("import net.minecraft.network.chat.TextColor", "import net.minecraft.ChatFormatting")
-        replace("EMPTY.withColor(TextColor", "EMPTY.withColor(ChatFormatting")
-        replace("style.withColor(TextColor", "style.withColor(ChatFormatting")
-        replace(".withColor(TextColor.", ".withStyle(ChatFormatting.")
-        replace(".withColor(TextUtil.contrastableGray", ".withStyle(TextUtil.contrastableGray")
-        replace(".withColor(contrastableGray", ".withStyle(contrastableGray")
-        replace("TextColor", "ChatFormatting")
-
-        replace("minecraft.gui.screen()", "minecraft.screen")
-        replace("Minecraft.getInstance().gui.screen()", "Minecraft.getInstance().screen")
-        replace("minecraft.gui.setScreen", "minecraft.setScreen")
-        replace("Minecraft.getInstance().gui.setScreen", "Minecraft.getInstance().setScreen")
-
-        replace(".gui.hud.", ".gui/*.hud*/.")
-    }
-    replacements.regex(current.parsed <= "26.1.2") {
-        replace(
-            "TextColor.(\\w+).getValue\\(\\)", "ChatFormatting.$1.getColor()",
-            "ChatFormatting.(\\w+).getColor\\(\\)", "TextColor.$1.getValue()"
-        )
-    }
-}
-
 loom {
-    // Separates client-only code into a dedicated `client` source set
     splitEnvironmentSourceSets()
     mods {
         register(property("mod.id") as String) {
@@ -52,21 +21,21 @@ loom {
             sourceSet(sourceSets.getByName("client"))
         }
     }
-    fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json") // Useful for interface injection
+    fabricModJsonPath = rootProject.file("src/main/resources/fabric.mod.json")
     accessWidenerPath = sc.process(
         rootProject.file("src/main/resources/scathapro.classtweaker"),
         "build/scathapro.classtweaker"
     )
 
     decompilerOptions.named("vineflower") {
-        options.put("mark-corresponding-synthetics", "1") // Adds names to lambdas - useful for mixins
+        options.put("mark-corresponding-synthetics", "1")
     }
 
     runConfigs.all {
         preferGradleTask = true
         generateRunConfig = true
-        runDirectory = rootProject.file("run") // Shares the run directory between versions
-        jvmArguments.add("-Dmixin.debug.export=true") // Exports transformed classes for debugging
+        runDirectory = rootProject.file("run")
+        jvmArguments.add("-Dmixin.debug.export=true")
     }
 
     runs {
@@ -93,17 +62,15 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:${sc.current.version}")
-    // Applies Mojang Mappings on obfuscated versions
     loomx.applyMojangMappings()
 
     runtimeOnly("me.djtheredstoner:DevAuth-fabric:${property("deps.devauth")}")
 
-    // Use `mod{dependency type}` even on 26.1+ - loom-back-compat converts them
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     modImplementation("com.terraformersmc:modmenu:${property("deps.modmenu")}")
     modImplementation("net.hypixel:mod-api:${property("deps.hypixel_mod_api")}")
-    var hypixelModApiBuildDependency = "maven.modrinth:hypixel-mod-api:${property("deps.hypixel_mod_api_build")}"
+    val hypixelModApiBuildDependency = "maven.modrinth:hypixel-mod-api:${property("deps.hypixel_mod_api_build")}"
     modRuntimeOnly(hypixelModApiBuildDependency)
     include(hypixelModApiBuildDependency)
 }

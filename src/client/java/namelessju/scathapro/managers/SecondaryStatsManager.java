@@ -31,7 +31,7 @@ public class SecondaryStatsManager
         return statTypes.get(type);
     }
 
-    public void addRegularWormSpawn()
+    public void addStonewormSpawn()
     {
         for (SecondaryStats stats : statTypes.values())
         {
@@ -53,11 +53,11 @@ public class SecondaryStatsManager
         }
     }
 
-    public void addRegularWormKill()
+    public void addStonewormKill()
     {
         for (SecondaryStats stats : statTypes.values())
         {
-            stats.setRegularWormKills(stats.getRegularWormKills() + 1);
+            stats.setStonewormKills(stats.getStonewormKills() + 1);
         }
     }
 
@@ -79,20 +79,20 @@ public class SecondaryStatsManager
 
     public abstract static class SecondaryStats
     {
-        public abstract int getRegularWormKills();
-        public abstract void setRegularWormKills(int value);
+        public abstract int getStonewormKills();
+        public abstract void setStonewormKills(int value);
         public abstract int getScathaKills();
         public abstract void setScathaKills(int value);
-        /** positive = Scatha streak; negative = regular worm streak */
+        /** positive = Scatha streak; negative = Stoneworm streak */
         public abstract int getScathaSpawnStreak();
-        /** positive = Scatha streak; negative = regular worm streak */
+        /** positive = Scatha streak; negative = Stoneworm streak */
         public abstract void setScathaSpawnStreak(int value);
         public abstract int getBlockBransDropped();
         public abstract void setBlockBransDropped(int value);
 
         public final void reset()
         {
-            setRegularWormKills(0);
+            setStonewormKills(0);
             setScathaKills(0);
             setScathaSpawnStreak(0);
             setBlockBransDropped(0);
@@ -101,21 +101,21 @@ public class SecondaryStatsManager
 
     private static class SimpleSecondaryStats extends SecondaryStats
     {
-        private int regularWormKills = 0;
+        private int stonewormKills = 0;
         private int scathaKills = 0;
         private int scathaSpawnStreak = 0;
         private int blockBrans = 0;
 
         @Override
-        public int getRegularWormKills()
+        public int getStonewormKills()
         {
-            return regularWormKills;
+            return stonewormKills;
         }
 
         @Override
-        public void setRegularWormKills(int value)
+        public void setStonewormKills(int value)
         {
-            regularWormKills = value;
+            stonewormKills = value;
         }
 
         @Override
@@ -165,15 +165,15 @@ public class SecondaryStatsManager
         }
 
         @Override
-        public int getRegularWormKills()
+        public int getStonewormKills()
         {
-            return getPersistentStats().regularWormKills.get();
+            return getPersistentStats().stonewormKills.get();
         }
 
         @Override
-        public void setRegularWormKills(int value)
+        public void setStonewormKills(int value)
         {
-            getPersistentStats().regularWormKills.set(value);
+            getPersistentStats().stonewormKills.set(value);
         }
 
         @Override

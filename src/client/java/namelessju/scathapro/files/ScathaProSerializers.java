@@ -18,7 +18,7 @@ public class ScathaProSerializers
         public @Nullable Alert jsonToValue(@NonNull JsonPrimitive jsonPrimitive)
         {
             if (!jsonPrimitive.isString()) return null;
-            return ScathaPro.instance().alertManager.getAlertById(jsonPrimitive.getAsString());
+            return ScathaPro.instance().alerts.getAlertById(jsonPrimitive.getAsString());
         }
 
         @Override
