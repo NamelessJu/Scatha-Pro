@@ -23,6 +23,7 @@ public final class Util
         public static final int RED = ARGB.opaque(TextColor.RED.getValue());
         public static final int GOLD = ARGB.opaque(TextColor.GOLD.getValue());
         public static final int YELLOW = ARGB.opaque(TextColor.YELLOW.getValue());
+        public static final int YELLOW_HYPIXEL = 0xAAFFDE2F;
         public static final int DARK_GREEN = ARGB.opaque(TextColor.DARK_GREEN.getValue());
         public static final int GREEN = ARGB.opaque(TextColor.GREEN.getValue());
         public static final int AQUA = ARGB.opaque(TextColor.AQUA.getValue());

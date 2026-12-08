@@ -21,7 +21,7 @@ import namelessju.scathapro.gui.overlay.elements.TunnelVisionEffectProgressBar;
 import namelessju.scathapro.managers.SecondaryStatsManager;
 import namelessju.scathapro.miscellaneous.data.OverlayIconEyePositions;
 import namelessju.scathapro.miscellaneous.data.Texture;
-import namelessju.scathapro.mixin.PlayerTabOverlayAccessor;
+import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import namelessju.scathapro.util.UnicodeSymbol;
@@ -80,9 +80,11 @@ public class MainOverlay
     private OverlayText bestiaryRankText;
     private OverlayText coordsText;
     private OverlayText lobbyTimeText;
-    private OverlayText rarePetDropsText;
-    private OverlayText epicPetDropsText;
-    private OverlayText legendaryPetDropsText;
+    private OverlayText commonPetDropsText;
+    private OverlayImage legacyPetDropsIcon;
+    private OverlayText legacyPetDropsText;
+    private OverlayText totalPetDropsEqualsSign;
+    private OverlayText totalPetDropsText;
     private OverlayText scathaKillsSinceLastDropText;
     private OverlayText spawnCooldownTimerText;
     private OverlayText tunnelVisionStatusText;
@@ -172,17 +174,18 @@ public class MainOverlay
         OverlayContainer petDropsContainer = new OverlayContainer(0, 0, 1f);
         petDropsContainer.add(new OverlayText("Pets", minecraft.font, Util.Color.GREEN, 0, 0, 1f));
         petDropsContainer.add(new OverlayImage(
-            Texture.scathaPro("generic/scatha_pet_rare.png", 256, 256), 0, 10, 16, 16, 0.58f
+            Texture.scathaPro("generic/scatha_pet_common.png", 256, 256), 0, 10, 16, 16, 0.58f
         ));
-        petDropsContainer.add(rarePetDropsText = new OverlayText(minecraft.font, Util.Color.BLUE, 12, 11, 1f));
-        petDropsContainer.add(new OverlayImage(
-            Texture.scathaPro("generic/scatha_pet_epic.png", 256, 256), 0, 21, 16, 16, 0.58f
+        petDropsContainer.add(commonPetDropsText = new OverlayText(minecraft.font, Util.Color.WHITE, 12, 11, 1f));
+        petDropsContainer.add(legacyPetDropsIcon = new OverlayImage(
+            Texture.scathaPro("generic/scatha_pet_legacy.png", 256, 256), 0, 21, 16, 16, 0.58f
         ));
-        petDropsContainer.add(epicPetDropsText = new OverlayText(minecraft.font, Util.Color.DARK_PURPLE, 12, 22, 1f));
-        petDropsContainer.add(new OverlayImage(
-            Texture.scathaPro("generic/scatha_pet_legendary.png", 256, 256), 0, 32, 16, 16, 0.58f
-        ));
-        petDropsContainer.add(legendaryPetDropsText = new OverlayText(minecraft.font, Util.Color.GOLD, 12, 33, 1f));
+        petDropsContainer.add(legacyPetDropsText = new OverlayText(minecraft.font, Util.Color.WHITE, 12, 22, 1f));
+        petDropsContainer.add(
+            totalPetDropsEqualsSign = new OverlayText("Σ", minecraft.font, Util.Color.WHITE, 5, 33, 1f)
+                .setAlignment(Alignment.CENTER)
+        );
+        petDropsContainer.add(totalPetDropsText = new OverlayText(minecraft.font, Util.Color.WHITE, 12, 33, 1f));
         countersContainer.add(petDropsContainer);
         addToggleableElement("Pet Drop Counters", petDropsContainer, elementStatesConfig.petDropCountersShown);
 
@@ -249,8 +252,8 @@ public class MainOverlay
         addToggleableElement("Coordinates/Orientation", coordsText, elementStatesConfig.coordinatesShown);
 
         mainContainer.add(profileStatsText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
-        addToggleableElement("Scatha EMF", profileStatsText, elementStatesConfig.profileStatsShown,
-            Component.literal("\"/" + scathaPro.mainCommand.getCommandName() + " profileStats\"\nto update values")
+        addToggleableElement("Scatha Magic Find", profileStatsText, elementStatesConfig.profileStatsShown,
+            Component.literal("\"/" + scathaPro.mainCommand.getCommandName() + " magicFind\"\nto update the value")
                 .withStyle(Style.EMPTY.withColor(TextColor.YELLOW).withItalic(true)));
 
         mainContainer.add(realTimeClockText = new OverlayText(minecraft.font, Util.Color.WHITE, 0, 2, 1f));
@@ -282,7 +285,6 @@ public class MainOverlay
         });
 
 
-        ScathaProEvents.scathaPetDropEvent.addListener(_ -> updatePetDrops());
         ScathaProEvents.scathaExtraItemDropEvent.addListener(data -> {
             if (data.itemType() == ScathaProEvents.ScathaExtraDropEventData.ItemType.DWARVEN_OS_BLOCK_BRAN)
             {
@@ -290,8 +292,10 @@ public class MainOverlay
             }
         });
 
-        Consumer<PersistentData.ProfileData> profileDataEventSubscriber
-            = profileData -> profileData.bestiaryRank.onValueChanged(_ -> updateBestiaryRank());
+        Consumer<PersistentData.ProfileData> profileDataEventSubscriber = profileData -> {
+            profileData.petDrops.onAmountsChanged(_ -> updatePetDrops());
+            profileData.bestiaryRank.onValueChanged(_ -> updateBestiaryRank());
+        };
         scathaPro.persistentDataProfileManager.onProfileChanged(data -> {
             // listeners on old data are removed automatically
             profileDataEventSubscriber.accept(data.profileData());
@@ -334,10 +338,15 @@ public class MainOverlay
         this.isShown = value;
     }
 
+    public boolean isVisibleSelf()
+    {
+        return scathaPro.hypixelContextManager.isInCrystalHollows() && isShown
+            && !(minecraft.gui.screen() instanceof OverlaySettingsScreen);
+    }
+
     public boolean isVisible()
     {
-        return scathaPro.hypixelContextManager.isInCrystalHollows() && isShown && !(minecraft.gui.screen() instanceof OverlaySettingsScreen)
-            && !minecraft.debugEntries.isOverlayVisible() && !((PlayerTabOverlayAccessor) minecraft.gui.hud.getTabList()).isVisible();
+        return isVisibleSelf() && scathaPro.coreManager.shouldRenderOverlays();
     }
 
     public OverlayElement getMainElement()
@@ -650,9 +659,24 @@ public class MainOverlay
 
     private void updatePetDrops()
     {
-        rarePetDropsText.setText(Integer.toString(getProfileData().rarePetDrops.get()));
-        epicPetDropsText.setText(Integer.toString(getProfileData().epicPetDrops.get()));
-        legendaryPetDropsText.setText(Integer.toString(getProfileData().legendaryPetDrops.get()));
+        PersistentData.PetDropsValue petDrops = getProfileData().petDrops;
+        int commonDrops = petDrops.get(Rarity.COMMON);
+        commonPetDropsText.setText(Integer.toString(commonDrops));
+
+        int legacyDrops
+            = petDrops.get(Rarity.RARE)
+            + petDrops.get(Rarity.EPIC)
+            + petDrops.get(Rarity.LEGENDARY);
+        legacyPetDropsText.setText(Integer.toString(legacyDrops));
+        int legacyLineColor = ARGB.white(legacyDrops > 0 ? 255 : 100);
+        legacyPetDropsIcon.setColor(legacyLineColor);
+        legacyPetDropsText.setColor(legacyLineColor);
+
+        int totalDrops = petDrops.getTotal();
+        totalPetDropsText.setText(Integer.toString(totalDrops));
+        int totalLineColor = ARGB.white(totalDrops != commonDrops ? 255 : 100);
+        totalPetDropsEqualsSign.setColor(totalLineColor);
+        totalPetDropsText.setColor(totalLineColor);
     }
 
     private void updateWormImage()
@@ -1012,10 +1036,14 @@ public class MainOverlay
         TextColor contrastableGray = TextUtil.contrastableGray(scathaPro);
         profileStatsText.setText(Component.empty()
             .append(scathaPro.persistentDataProfileManager.getTotalMagicFindComponent(null, true))
-            .append(Component.literal(" ").withColor(contrastableGray))
-            .append(scathaPro.persistentDataProfileManager.getPetLuckComponent(true))
-            .append(Component.literal(" / ").withColor(contrastableGray))
-            .append(scathaPro.persistentDataProfileManager.getEffectiveMagicFindComponent(null).append(" EMF"))
+            .append(Component.empty().withColor(contrastableGray)
+                .append(" (chance: ")
+                .append(TextUtil.numberToString(
+                    100 * Constants.calculateScathaPetDropChance(scathaPro.persistentDataProfileManager.getTotalMagicFind(null)),
+                    2, true
+                ))
+                .append("%)")
+            )
         );
     }
 

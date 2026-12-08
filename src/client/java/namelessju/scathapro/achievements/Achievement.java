@@ -45,19 +45,19 @@ public enum Achievement
     worm_kill_time_1(AchievementCategory.ALONG_THE_WAY, "No time to waste", "Kill a worm less than a second after it spawned", 1, AchievementType.SECRET),
     scatha_spawn_runic(AchievementCategory.ALONG_THE_WAY, "Slithering Sorcery", "Spawn a runic Scatha", 1, AchievementType.SECRET, true),
 
-    scatha_pet_drop_1_rare(AchievementCategory.SCATHA_PET_DROPS, "Better than nothing", "Get a rare Scatha pet drop", 1),
-    scatha_pet_drop_2_rare(AchievementCategory.SCATHA_PET_DROPS, "Pocket Money", "Get 3 rare Scatha pet drops", 3),
-    scatha_pet_drop_3_rare(AchievementCategory.SCATHA_PET_DROPS, "I'm blue da ba dee da ba di", "Get 10 rare Scatha pet drops", 10),
+    scatha_pet_drop_1_rare(AchievementCategory.SCATHA_PET_DROPS, "Better than nothing", "Get a rare Scatha pet drop", 1, AchievementType.LEGACY),
+    scatha_pet_drop_2_rare(AchievementCategory.SCATHA_PET_DROPS, "Pocket Money", "Get 3 rare Scatha pet drops", 3, AchievementType.LEGACY),
+    scatha_pet_drop_3_rare(AchievementCategory.SCATHA_PET_DROPS, "I'm blue da ba dee da ba di", "Get 10 rare Scatha pet drops", 10, AchievementType.LEGACY),
 
-    scatha_pet_drop_1_epic(AchievementCategory.SCATHA_PET_DROPS, "Mid", "Get an epic Scatha pet drop", 1),
-    scatha_pet_drop_2_epic(AchievementCategory.SCATHA_PET_DROPS, "3pic", "Get 3 epic Scatha pet drops", 3),
-    scatha_pet_drop_3_epic(AchievementCategory.SCATHA_PET_DROPS, "Epic Scatha Farmer", "Get 10 epic Scatha pet drops", 10, AchievementType.BONUS),
+    scatha_pet_drop_1_epic(AchievementCategory.SCATHA_PET_DROPS, "Mid", "Get an epic Scatha pet drop", 1, AchievementType.LEGACY),
+    scatha_pet_drop_2_epic(AchievementCategory.SCATHA_PET_DROPS, "3pic", "Get 3 epic Scatha pet drops", 3, AchievementType.LEGACY),
+    scatha_pet_drop_3_epic(AchievementCategory.SCATHA_PET_DROPS, "Epic Scatha Farmer", "Get 10 epic Scatha pet drops", 10, AchievementType.LEGACY),
 
-    scatha_pet_drop_1_legendary(AchievementCategory.SCATHA_PET_DROPS, "Jackpot!", "Get a legendary Scatha pet drop", 1),
-    scatha_pet_drop_2_legendary(AchievementCategory.SCATHA_PET_DROPS, "Golden Trio", "Get 3 legendary Scatha pet drops", 3, AchievementType.BONUS),
-    scatha_pet_drop_3_legendary(AchievementCategory.SCATHA_PET_DROPS, "Scatha Billionaire", "Get 10 legendary Scatha pet drops", 10, AchievementType.BONUS),
+    scatha_pet_drop_1_legendary(AchievementCategory.SCATHA_PET_DROPS, "Jackpot!", "Get a legendary Scatha pet drop", 1, AchievementType.LEGACY),
+    scatha_pet_drop_2_legendary(AchievementCategory.SCATHA_PET_DROPS, "Golden Trio", "Get 3 legendary Scatha pet drops", 3, AchievementType.LEGACY),
+    scatha_pet_drop_3_legendary(AchievementCategory.SCATHA_PET_DROPS, "Scatha Billionaire", "Get 10 legendary Scatha pet drops", 10, AchievementType.LEGACY),
 
-    scatha_pet_drop_each(AchievementCategory.SCATHA_PET_DROPS, "Full Scathadex", "Drop a Scatha pet of each rarity", 3),
+    scatha_pet_drop_each(AchievementCategory.SCATHA_PET_DROPS, "Full Scathadex", "Drop a Scatha pet of each rarity", 3, AchievementType.LEGACY),
 
     scatha_pet_drop_any_1(AchievementCategory.SCATHA_PET_DROPS, "Scathavenger", "Drop 10 Scatha pets of any rarity", 10),
     scatha_pet_drop_any_2(AchievementCategory.SCATHA_PET_DROPS, "Scathaddiction", "Drop 25 Scatha pets of any rarity", 25),

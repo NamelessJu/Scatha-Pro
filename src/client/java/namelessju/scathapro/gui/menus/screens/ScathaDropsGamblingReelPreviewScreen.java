@@ -2,8 +2,6 @@ package namelessju.scathapro.gui.menus.screens;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.gui.menus.framework.screens.ScathaProLayoutScreen;
-import namelessju.scathapro.miscellaneous.data.ScathaPetDrop;
-import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,10 +28,7 @@ public class ScathaDropsGamblingReelPreviewScreen extends ScathaProLayoutScreen
     {
         super.added();
 
-        scathaPro.scathaDropsGamblingReelManager.startRolling();
-        scathaPro.scathaDropsGamblingReelManager.setPetDrop(
-            new ScathaPetDrop(Rarity.LEGENDARY, false, false), false
-        );
+        scathaPro.scathaDropsGamblingReelManager.startRollingPreview();
     }
 
     @Override

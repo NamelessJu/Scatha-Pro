@@ -14,9 +14,11 @@ import namelessju.scathapro.gui.menus.screens.settings.MainSettingsScreen;
 import namelessju.scathapro.managers.ChatManager;
 import namelessju.scathapro.managers.PersistentDataProfileManager;
 import namelessju.scathapro.miscellaneous.data.UnconnectedProfileDataImport;
+import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.miscellaneous.data.enums.ShardsAttribute;
 import namelessju.scathapro.miscellaneous.data.enums.WitchesStew;
 import namelessju.scathapro.util.FileUtil;
+import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import namelessju.scathapro.util.UnicodeSymbol;
 import net.minecraft.client.player.LocalPlayer;
@@ -104,7 +106,7 @@ public class MainCommand extends ScathaProCommand
                 return Command.SINGLE_SUCCESS;
             })
         )
-        .then(LiteralArgumentBuilder.<T>literal("profileStats")
+        .then(LiteralArgumentBuilder.<T>literal("magicFind")
             .executes(_ -> {
                 handleProfileStats();
                 return Command.SINGLE_SUCCESS;
@@ -192,31 +194,67 @@ public class MainCommand extends ScathaProCommand
         )
         .then(LiteralArgumentBuilder.<T>literal("setPetDrops")
             .executes(missingArgsCommand)
-            .then(RequiredArgumentBuilder.<T, Integer>argument("Rare", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
-                .executes(missingArgsCommand)
-                .then(RequiredArgumentBuilder.<T, Integer>argument("Epic", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
+            .then(RequiredArgumentBuilder.<T, Integer>argument("Amount (Common)", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
+                .executes(context -> {
+                    int amount = IntegerArgumentType.getInteger(context, "Amount (Common)");
+                    scathaPro.getProfileData().petDrops.set(Rarity.COMMON, amount);
+                    scathaPro.persistentData.save();
+                    chatManager.sendChatMessage(
+                        Component.literal("Scatha pet drop amount changed\n")
+                            .append(
+                                Component.literal("(Achievements will update on next game start or Scatha pet drop)")
+                                .withColor(TextColor.GRAY)
+                            )
+                    );
+                    return Command.SINGLE_SUCCESS;
+                })
+            )
+        )
+        .then(LiteralArgumentBuilder.<T>literal("legacyPetDrops")
+            .executes(_ -> {
+                PersistentData.PetDropsValue petDrops = scathaPro.getProfileData().petDrops;
+                scathaPro.chatManager.sendChatMessage(Component.literal("Legacy pet drops:").setStyle(ChatManager.HIGHLIGHT_STYLE));
+                scathaPro.chatManager.sendChatMessage(Component.empty()
+                        .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY))
+                        .append(Component.literal(String.valueOf(UnicodeSymbol.scathaPetRare)).withStyle(TextUtil.ICON_STYLE))
+                        .append(Component.literal(" Rare: " + TextUtil.numberToString(petDrops.get(Rarity.RARE)))
+                            .withColor(TextColor.BLUE)),
+                    false
+                );
+                scathaPro.chatManager.sendChatMessage(Component.empty()
+                        .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY))
+                        .append(Component.literal(String.valueOf(UnicodeSymbol.scathaPetEpic)).withStyle(TextUtil.ICON_STYLE))
+                        .append(Component.literal(" Epic: " + TextUtil.numberToString(petDrops.get(Rarity.EPIC)))
+                            .withColor(TextColor.DARK_PURPLE)),
+                    false
+                );
+                scathaPro.chatManager.sendChatMessage(Component.empty()
+                        .append(Component.literal(" - ").withColor(TextColor.DARK_GRAY))
+                        .append(Component.literal(String.valueOf(UnicodeSymbol.scathaPetLegendary)).withStyle(TextUtil.ICON_STYLE))
+                        .append(Component.literal(" Legendary: " + TextUtil.numberToString(petDrops.get(Rarity.LEGENDARY)))
+                            .withColor(TextColor.GOLD)),
+                    false
+                );
+                return Command.SINGLE_SUCCESS;
+            })
+            .then(LiteralArgumentBuilder.<T>literal("set")
+                .then(RequiredArgumentBuilder.<T, Integer>argument("Rare", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
                     .executes(missingArgsCommand)
-                    .then(RequiredArgumentBuilder.<T, Integer>argument("Legendary", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
-                        .executes(context -> {
-                            int rare = IntegerArgumentType.getInteger(context, "Rare");
-                            int epic = IntegerArgumentType.getInteger(context, "Epic");
-                            int legendary = IntegerArgumentType.getInteger(context, "Legendary");
-
-                            scathaPro.getProfileData().rarePetDrops.set(rare);
-                            scathaPro.getProfileData().epicPetDrops.set(epic);
-                            scathaPro.getProfileData().legendaryPetDrops.set(legendary);
-                            scathaPro.persistentData.save();
-
-                            chatManager.sendChatMessage(
-                                Component.literal("Scatha pet drop amounts changed\n")
-                                .append(
-                                    Component.literal("(Achievements will update on next game start or Scatha pet drop)")
-                                        .withColor(TextColor.GRAY)
-                                )
-                            );
-
-                            return Command.SINGLE_SUCCESS;
-                        })
+                    .then(RequiredArgumentBuilder.<T, Integer>argument("Epic", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
+                        .executes(missingArgsCommand)
+                        .then(RequiredArgumentBuilder.<T, Integer>argument("Legendary", IntegerArgumentType.integer(0, Constants.maxLegitPetDropsAmount))
+                            .executes(context -> {
+                                int rare = IntegerArgumentType.getInteger(context, "Rare");
+                                int epic = IntegerArgumentType.getInteger(context, "Epic");
+                                int legendary = IntegerArgumentType.getInteger(context, "Legendary");
+                                scathaPro.getProfileData().petDrops.set(Rarity.RARE, rare);
+                                scathaPro.getProfileData().petDrops.set(Rarity.EPIC, epic);
+                                scathaPro.getProfileData().petDrops.set(Rarity.LEGENDARY, legendary);
+                                scathaPro.persistentData.save();
+                                chatManager.sendChatMessage("Scatha pet drop legacy rarity amounts changed");
+                                return Command.SINGLE_SUCCESS;
+                            })
+                        )
                     )
                 )
             )
@@ -312,30 +350,6 @@ public class MainCommand extends ScathaProCommand
                 })
             )
         )
-        .then(LiteralArgumentBuilder.<T>literal("petDropChances")
-            .executes(_ -> {
-                scathaPro.chatManager.sendChatDivider();
-                scathaPro.chatManager.sendChatMessage("""
-                    Pet drops are rolled in a way that causes the values shown in the bestiary to be statistically incorrect:
-                    1. rolls for any pet drop using the most common rarity's chance
-                    2. if 1. succeeded, rolls for rarity using their respective weights (= rarity_chance/sum_of_all_rarities)
-
-                    For Scatha pets this means that the true drop chances are 60% of what Hypixel shows."""
-                );
-                String scathaChancesCommand = "/" + scathaPro.scathaChancesCommand.getCommandName();
-                scathaPro.chatManager.sendChatMessage(Component.empty().withColor(TextColor.GRAY)
-                    .append("(Use ")
-                    .append(Component.literal(scathaChancesCommand).setStyle(Style.EMPTY
-                        .withClickEvent(new ClickEvent.SuggestCommand(scathaChancesCommand + " "))
-                        .withUnderlined(true)
-                    ))
-                    .append(" to calculate precise chances)"),
-                    false
-                );
-                scathaPro.chatManager.sendChatDivider();
-                return Command.SINGLE_SUCCESS;
-            })
-        )
         .then(LiteralArgumentBuilder.<T>literal("markLocation")
             .executes(_ -> {
                 scathaPro.waypointsManager.markPosition();
@@ -370,12 +384,12 @@ public class MainCommand extends ScathaProCommand
                     .withClickAction().withAlias().buildAndSend(chatManager);
                 new HelpMessageBuilder(this, "dailyStreak", "Shows information about your daily Scatha farming streak")
                     .withClickAction().buildAndSend(chatManager);
-                new HelpMessageBuilder(this, "profileStats", "Check/update the values that the mod uses when displaying profile stats")
+                new HelpMessageBuilder(this, "magicFind", "Check/update the values that the mod uses when displaying Magic Find")
                     .withClickAction().buildAndSend(chatManager);
                 break;
 
             case 2:
-                new HelpMessageBuilder(this, "setPetDrops <rare> <epic> <legendary>", "Set your pet drop counter to the specified numbers").buildAndSend(chatManager);
+                new HelpMessageBuilder(this, "setPetDrops <amount>", "Set your pet drop counter to the specified number").buildAndSend(chatManager);
                 new HelpMessageBuilder(this, "toggleOverlay", "Toggles the overlay visibility")
                     .withClickAction().buildAndSend(chatManager);
                 new HelpMessageBuilder(this, "checkUpdate", "Check for mod updates")
@@ -431,7 +445,7 @@ public class MainCommand extends ScathaProCommand
 
     private void handleProfileStats()
     {
-        String updateGlobalStatsCommand = "/" + scathaPro.mainCommand.getCommandName() + " profileStats updateGlobal";
+        String updateGlobalStatsCommand = "/" + scathaPro.mainCommand.getCommandName() + " magicFind updateGlobal";
         Component updateGlobalStatsComponent = Component.literal(" ").withColor(TextColor.GRAY)
             .append("(")
             .append(Component.literal("update").setStyle(Style.EMPTY
@@ -449,7 +463,7 @@ public class MainCommand extends ScathaProCommand
                 .withClickEvent(new ClickEvent.RunCommand(updateBestiaryMagicFindCommand))
             ))
             .append(")");
-        String setWitchesStewMagicFindCommand = "/" + scathaPro.mainCommand.getCommandName() + " profileStats witchesStews setEaten ";
+        String setWitchesStewMagicFindCommand = "/" + scathaPro.mainCommand.getCommandName() + " magicFind witchesStews setEaten ";
         Component setWitchesStewMagicFindComponent = Component.literal(" ").withColor(TextColor.GRAY)
             .append("(")
             .append(Component.literal("update").setStyle(Style.EMPTY
@@ -469,17 +483,9 @@ public class MainCommand extends ScathaProCommand
             .append(")");
 
         chatManager.sendChatDivider();
-        chatManager.sendChatMessage(Component.literal("Saved Scatha farming profile stats:").setStyle(ChatManager.HIGHLIGHT_STYLE));
+        chatManager.sendChatMessage(Component.literal("Saved Scatha farming Magic Find:").setStyle(ChatManager.HIGHLIGHT_STYLE));
         chatManager.sendChatMessage(
             Component.literal(" ").withColor(TextColor.GRAY)
-                .append(scathaPro.persistentDataProfileManager.getEffectiveMagicFindComponent(null).append(" Effective Scatha Magic Find"))
-                .append(" (")
-                .append(scathaPro.persistentDataProfileManager.getEffectiveMagicFindComponent(PersistentDataProfileManager.ShurikenApplyType.ALWAYS))
-                .append(" w/ Shuriken)"),
-            false
-        );
-        chatManager.sendChatMessage(
-            Component.literal(" ├ ").withColor(TextColor.GRAY)
                 .append(scathaPro.persistentDataProfileManager.getTotalMagicFindComponent(null, true).append(" Total Scatha Magic Find"))
                 .append(" (")
                 .append(scathaPro.persistentDataProfileManager.getTotalMagicFindComponent(PersistentDataProfileManager.ShurikenApplyType.ALWAYS, true))
@@ -487,23 +493,23 @@ public class MainCommand extends ScathaProCommand
             false
         );
         chatManager.sendChatMessage(Component.empty()
-            .append(Component.literal(" │ ├ ").withColor(TextColor.GRAY))
+            .append(Component.literal(" ├ ").withColor(TextColor.GRAY))
             .append(
                 scathaPro.persistentDataProfileManager.getGlobalMagicFindComponent(true).append(" Global Magic Find")
             )
             .append(updateGlobalStatsComponent), false);
         chatManager.sendChatMessage(Component.empty()
-            .append(Component.literal(" │ ├ ").withColor(TextColor.GRAY))
+            .append(Component.literal(" ├ ").withColor(TextColor.GRAY))
             .append(
                 scathaPro.persistentDataProfileManager.getBestiaryMagicFindComponent(true).append(" Worm Bestiary Magic Find")
             )
             .append(updateBestiaryMagicFindComponent), false);
         chatManager.sendChatMessage(Component.empty()
-            .append(Component.literal(" │ ├ ").withColor(TextColor.GRAY))
+            .append(Component.literal(" ├ ").withColor(TextColor.GRAY))
             .append(
                 scathaPro.persistentDataProfileManager.getAttributesMagicFindComponent(true)
                     .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(
-                        Component.literal("Magic Find from specific attributes that\napply to the mob types of Scathas").withColor(TextColor.GRAY)
+                        Component.literal("Magic Find from specific Attributes that\napply to the mob types of Scathas").withColor(TextColor.GRAY)
                     )))
                     .append(" ")
                     .append(Component.literal("Attributes").setStyle(Style.EMPTY
@@ -511,14 +517,14 @@ public class MainCommand extends ScathaProCommand
                         .withHoverEvent(new HoverEvent.ShowText(
                             Component.literal("Click to show all Attributes").withColor(TextColor.GRAY)
                         ))
-                        .withClickEvent(new ClickEvent.RunCommand("/sp profileStats attributes"))
+                        .withClickEvent(new ClickEvent.RunCommand("/sp magicFind attributes"))
                     ))
                     .append(" Scatha Magic Find")
             )
             .append(updateAttributesMagicFindComponent), false
         );
         chatManager.sendChatMessage(Component.empty()
-            .append(Component.literal(" │ └ ").withColor(TextColor.GRAY))
+            .append(Component.literal(" └ ").withColor(TextColor.GRAY))
             .append(
                 scathaPro.persistentDataProfileManager.getWitchesStewMagicFindComponent(true)
                     .withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(
@@ -530,18 +536,12 @@ public class MainCommand extends ScathaProCommand
                         .withHoverEvent(new HoverEvent.ShowText(
                             Component.literal("Click to show all Witches Stews").withColor(TextColor.GRAY)
                         ))
-                        .withClickEvent(new ClickEvent.RunCommand("/sp profileStats witchesStews show"))
+                        .withClickEvent(new ClickEvent.RunCommand("/sp magicFind witchesStews show"))
                     ))
                     .append(" Scatha Magic Find")
             )
             .append(setWitchesStewMagicFindComponent), false
         );
-        chatManager.sendChatMessage(Component.empty()
-            .append(Component.literal(" └ ").withColor(TextColor.GRAY))
-            .append(
-                scathaPro.persistentDataProfileManager.getPetLuckComponent(true).append(" Pet Luck")
-            )
-            .append(updateGlobalStatsComponent), false);
         chatManager.sendChatDivider();
     }
 
@@ -558,7 +558,7 @@ public class MainCommand extends ScathaProCommand
         }
         else
         {
-            String confirmCommand = "/" + scathaPro.mainCommand.getCommandName() + " profileStats updateGlobal confirm";
+            String confirmCommand = "/" + scathaPro.mainCommand.getCommandName() + " magicFind updateGlobal confirm";
 
             chatManager.sendChatDivider();
             chatManager.sendChatMessage(Component.literal("Equip everything (armor, pet, weapon) you use when killing a Scatha and then ")

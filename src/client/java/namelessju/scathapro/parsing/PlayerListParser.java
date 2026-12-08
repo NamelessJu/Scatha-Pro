@@ -35,12 +35,10 @@ public final class PlayerListParser
     public static void parseProfileStats(ScathaPro scathaPro)
     {
         AtomicReference<Integer> parsedMagicFind = new AtomicReference<>();
-        AtomicReference<Integer> parsedPetLuck = new AtomicReference<>();
 
         parseWidgets(scathaPro.minecraft, new Predicate<>() {
             private boolean statsWidgetFound = false;
             private boolean magicFindFound = false;
-            private boolean petLuckFound = false;
 
             @Override
             public boolean test(String name)
@@ -72,24 +70,19 @@ public final class PlayerListParser
                     return true;
                 }
 
-                ScathaPro.LOGGER.debug("Checking for MF and PL values...");
+                ScathaPro.LOGGER.debug("Checking for MF value...");
                 if (!magicFindFound) parseNamedIntValue(name, "Magic Find", value -> {
                     parsedMagicFind.set(value);
                     magicFindFound = true;
                 });
-                if (!petLuckFound) parseNamedIntValue(name, "Pet Luck", value -> {
-                    parsedPetLuck.set(value);
-                    petLuckFound = true;
-                });
 
-                ScathaPro.LOGGER.debug("MF found: {}, PL found: {}", magicFindFound, petLuckFound);
+                ScathaPro.LOGGER.debug("MF found: {}", magicFindFound);
 
-                return magicFindFound && petLuckFound;
+                return magicFindFound;
             }
         });
 
         PersistentData.ProfileData profileData = scathaPro.getProfileData();
-        boolean updated = false;
 
         int magicFind = Objects.requireNonNullElse(parsedMagicFind.get(), -1);
         if (magicFind >= 0 && magicFind > profileData.globalMagicFind.getOr(0f))
@@ -98,21 +91,6 @@ public final class PlayerListParser
                 "saved Magic Find from tab list", profileData.globalMagicFind.getOr(-1f), magicFind
             );
             profileData.globalMagicFind.set((float) magicFind);
-            updated = true;
-        }
-
-        int petLuck = Objects.requireNonNullElse(parsedPetLuck.get(), -1);
-        if (petLuck >= 0 && petLuck > profileData.petLuck.getOr(0f))
-        {
-            scathaPro.chatManager.sendValueUpdatedMessage(
-                "saved Pet Luck from tab list", profileData.petLuck.getOr(-1f), petLuck
-            );
-            profileData.petLuck.set((float) petLuck);
-            updated = true;
-        }
-
-        if (updated)
-        {
             scathaPro.persistentData.save();
             scathaPro.mainOverlay.updateProfileStats();
         }

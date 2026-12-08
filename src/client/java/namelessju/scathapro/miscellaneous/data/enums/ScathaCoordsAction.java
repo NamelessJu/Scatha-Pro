@@ -1,7 +1,7 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
 import namelessju.scathapro.ScathaPro;
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import namelessju.scathapro.util.TextUtil;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiConsumer;
 
-public enum ScathaCoordsAction implements DisplayNameProvider
+public enum ScathaCoordsAction implements DisplayTextProvider
 {
     COPY_TO_CLIPBOARD("Copy To Clipboard", null,
         (scathaPro, string) -> {
@@ -62,7 +62,7 @@ public enum ScathaCoordsAction implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

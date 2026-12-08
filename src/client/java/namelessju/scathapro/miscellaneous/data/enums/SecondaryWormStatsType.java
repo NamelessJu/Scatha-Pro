@@ -1,9 +1,9 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum SecondaryWormStatsType implements DisplayNameProvider
+public enum SecondaryWormStatsType implements DisplayTextProvider
 {
     PER_LOBBY("Lobby"),
     PER_SESSION("Game Session"),
@@ -17,7 +17,7 @@ public enum SecondaryWormStatsType implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

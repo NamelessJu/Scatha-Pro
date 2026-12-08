@@ -2,37 +2,33 @@ package namelessju.scathapro.miscellaneous.data.enums;
 
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.ARGB;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
 
 import java.util.Arrays;
 
+@NullMarked
 public enum Rarity
 {
-    UNKNOWN("Unknown Rarity", TextColor.GRAY, Style.EMPTY.withItalic(true)),
-    RARE("Rare", TextColor.BLUE, null),
-    EPIC("Epic", TextColor.DARK_PURPLE, null),
-    LEGENDARY("Legendary", TextColor.GOLD, null);
+    UNKNOWN("", "Unknown Rarity", Style.EMPTY.withColor(TextColor.GRAY).withItalic(true)),
+    COMMON("COMMON", "Common", Style.EMPTY.withColor(TextColor.WHITE)),
+    UNCOMMON("UNCOMMON", "Uncommon", Style.EMPTY.withColor(TextColor.GREEN)),
+    RARE("RARE", "Rare", Style.EMPTY.withColor(TextColor.BLUE)),
+    EPIC("EPIC", "Epic", Style.EMPTY.withColor(TextColor.DARK_PURPLE)),
+    LEGENDARY("LEGENDARY", "Legendary", Style.EMPTY.withColor(TextColor.GOLD)),
+    MYTHIC("MYTHIC", "Mythic", Style.EMPTY.withColor(TextColor.LIGHT_PURPLE));
 
-    public static final Rarity[] KNOWN_RARITIES = Arrays.stream(values()).filter(rarity -> rarity != UNKNOWN).toArray(Rarity[]::new);
+    public static final Rarity[] KNOWN_RARITIES
+        = Arrays.stream(values()).filter(rarity -> rarity != UNKNOWN).toArray(Rarity[]::new);
 
-    public final @NonNull String rarityName;
-    public final @NonNull Style style;
-    public final int color;
+    /** The tier string as used by Hypixel in pet item data */
+    public final String petTierID;
+    public final String rarityName;
+    public final Style style;
 
-    Rarity(@NonNull String rarityName, TextColor color, @Nullable Style style)
+    Rarity(String petTierID, String rarityName, Style style)
     {
+        this.petTierID = petTierID;
         this.rarityName = rarityName;
-        this.style = (style != null ? style : Style.EMPTY).withColor(color);
-        this.color = ARGB.opaque(color.getValue());
-    }
-
-    /**
-     * @return The tier string as used by Hypixel in pet item data
-     */
-    public @NonNull String getTierString()
-    {
-        return name();
+        this.style = style;
     }
 }

@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 public class PinnedAchievementsOverlay
@@ -83,8 +84,13 @@ public class PinnedAchievementsOverlay
 
     public void extractRenderState(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker)
     {
-        if (scathaPro.minecraft.gui.screen() instanceof AchievementPinsSettings
-            || !container.isVisible() || container.getChildren().isEmpty()) return;
+        if (!scathaPro.config.achievements.pinsVisibility.get().visibilityFunction.apply(scathaPro)
+            || !scathaPro.coreManager.shouldRenderOverlays()
+            || scathaPro.minecraft.gui.screen() instanceof AchievementPinsSettings
+            || !container.isVisible() || container.getChildren().isEmpty())
+        {
+            return;
+        }
         extractRenderStateInternal(guiGraphics, deltaTracker, false);
     }
 
@@ -153,9 +159,10 @@ public class PinnedAchievementsOverlay
 
         private final Achievement achievement;
 
-        private boolean isAchievementUnlocked;
+        private UnlockedAchievement unlockedAchievement;
         private Component titleComponent;
         private Component progressComponent;
+        private float lastRenderedProgress = -1f;
         private @Nullable Component descriptionComponent;
 
         public AchievementCard(Achievement achievement, int x, int y)
@@ -168,21 +175,25 @@ public class PinnedAchievementsOverlay
 
         public void updateState()
         {
-            UnlockedAchievement unlockedAchievement = scathaPro.getProfileData().unlockedAchievements.getFor(achievement);
-            isAchievementUnlocked = unlockedAchievement != null;
-            boolean detailsHidden = achievement.type.lockedVisibility == AchievementType.LockedVisibility.TITLE_ONLY && !isAchievementUnlocked;
+            unlockedAchievement = scathaPro.getProfileData().unlockedAchievements.getFor(achievement);
+            boolean isAchievementUnlocked = unlockedAchievement != null;
             titleComponent = AchievementRenderingUtil.buildAchievementTitleComponent(achievement, isAchievementUnlocked, true);
             TextColor contrastableGray = TextUtil.contrastableGray(scathaPro);
-            descriptionComponent = !detailsHidden ? Component.literal(achievement.description).withColor(contrastableGray) : null;
-            progressComponent = AchievementRenderingUtil.buildProgressComponent(
-                achievement, unlockedAchievement, detailsHidden, scathaPro.config.achievements.listShowRepeatCounts.get()
-            );
+            descriptionComponent = !detailsHidden() ? Component.literal(achievement.description).withColor(contrastableGray) : null;
         }
 
         @Override
         protected void extractCardContent(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker)
         {
             Font font = scathaPro.minecraft.font;
+            float progress = achievement.getClampedProgress();
+            if (!Mth.equal(lastRenderedProgress, progress))
+            {
+                progressComponent = AchievementRenderingUtil.buildProgressComponent(
+                    achievement, unlockedAchievement, detailsHidden(), scathaPro.config.achievements.listShowRepeatCounts.get()
+                );
+            }
+            lastRenderedProgress = progress;
             int progressTextWidth = font.width(progressComponent);
 
             AchievementRenderingUtil.extractScrollingText(guiGraphics, font,
@@ -191,9 +202,14 @@ public class PinnedAchievementsOverlay
             );
             guiGraphics.text(font, progressComponent, CONTENT_WIDTH - progressTextWidth, 0, Util.Color.WHITE);
             AchievementRenderingUtil.extractProgressBar(guiGraphics,
-                achievement, isAchievementUnlocked, true,
+                achievement, unlockedAchievement != null, true,
                 IDENTIFIER_TEXTURE_PROGRESS_BAR, 0, 9 + 3, 190
             );
+        }
+
+        private boolean detailsHidden()
+        {
+            return achievement.type.lockedVisibility == AchievementType.LockedVisibility.TITLE_ONLY && unlockedAchievement == null;
         }
     }
 

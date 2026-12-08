@@ -12,7 +12,7 @@ public class AprilFoolsFakePetDrop extends ScathaPetDrop
     public static void play(ScathaPro scathaPro)
     {
         AprilFoolsFakePetDrop petDrop = new AprilFoolsFakePetDrop();
-        Component dropMessage = Constants.generatePetDropMessage(Rarity.RARE);
+        Component dropMessage = Constants.generatePetDropMessage(Rarity.COMMON);
         if (scathaPro.scathaDropsGamblingReelManager.isRolling())
         {
             scathaPro.scathaDropsGamblingReelManager.setPetDrop(petDrop, false);
@@ -27,7 +27,7 @@ public class AprilFoolsFakePetDrop extends ScathaPetDrop
 
     private AprilFoolsFakePetDrop()
     {
-        super(Rarity.RARE, false, true);
+        super(Rarity.COMMON, false, true);
     }
 
     @Override

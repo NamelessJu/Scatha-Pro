@@ -1,6 +1,6 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.UnicodeSymbol;
 import net.minecraft.network.chat.ClickEvent;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.NonNull;
 
 import java.util.function.Function;
 
-public enum ChatCopyButtonMode implements DisplayNameProvider
+public enum ChatCopyButtonMode implements DisplayTextProvider
 {
     COPY_TO_CLIPBOARD("Copy To Clipboard",
         messageText -> Component.literal(UnicodeSymbol.clipboard)
@@ -43,7 +43,7 @@ public enum ChatCopyButtonMode implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

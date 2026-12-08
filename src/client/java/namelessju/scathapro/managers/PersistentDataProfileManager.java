@@ -7,6 +7,7 @@ import namelessju.scathapro.events.framework.DataEvent;
 import namelessju.scathapro.files.PersistentData;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.miscellaneous.data.enums.HypixelEnvironment;
+import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import namelessju.scathapro.util.UnicodeSymbol;
@@ -17,6 +18,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.math.RoundingMode;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -204,13 +206,13 @@ public class PersistentDataProfileManager
         PersistentData.ProfileData profileData = currentProfileData();
         long now = TimeUtil.getEpochMilliseconds();
 
-        if (
-            profileData.rarePetDrops.get() > Constants.maxLegitPetDropsAmount || profileData.rarePetDrops.get() < 0
-            || profileData.epicPetDrops.get() > Constants.maxLegitPetDropsAmount || profileData.epicPetDrops.get() < 0
-            || profileData.legendaryPetDrops.get() > Constants.maxLegitPetDropsAmount || profileData.legendaryPetDrops.get() < 0
-        ) {
-            cheaterDetected = true;
-            return;
+        for (Map.Entry<Rarity, Integer> entry : profileData.petDrops.entrySet())
+        {
+            if (entry.getValue() < 0)
+            {
+                cheaterDetected = true;
+                return;
+            }
         }
 
         for (UnlockedAchievement unlockedAchievement : profileData.unlockedAchievements.getAll())
@@ -270,13 +272,6 @@ public class PersistentDataProfileManager
         return current;
     }
 
-    public float getEffectiveMagicFind(@Nullable ShurikenApplyType shurikenApplyType)
-    {
-        float totalMagicFind = getTotalMagicFind(shurikenApplyType);
-        float petLuck = currentProfileData().petLuck.getOr(-1f);
-        return totalMagicFind >= 0f && petLuck >= 0f ? totalMagicFind + petLuck : -1f;
-    }
-
     public MutableComponent getGlobalMagicFindComponent(boolean addSymbol)
     {
         return getStatComponent(
@@ -322,28 +317,12 @@ public class PersistentDataProfileManager
         );
     }
 
-    public MutableComponent getPetLuckComponent(boolean addSymbol)
-    {
-        return getStatComponent(
-            currentProfileData().petLuck.getOr(-1f),
-            TextColor.LIGHT_PURPLE, String.valueOf(UnicodeSymbol.petLuck),
-            addSymbol
-        );
-    }
-
     private MutableComponent getStatComponent(float value, TextColor color, String symbol, boolean addSymbol)
     {
         MutableComponent component = Component.empty().withColor(color);
         if (addSymbol) component.append(symbol + " ");
         return component.append(TextUtil.numberToComponentOrObf(
             value, 2, false, RoundingMode.HALF_UP)
-        );
-    }
-
-    public MutableComponent getEffectiveMagicFindComponent(@Nullable ShurikenApplyType shurikenApplyType)
-    {
-        return Component.empty().withColor(TextColor.BLUE).append(
-            TextUtil.numberToComponentOrObf(getEffectiveMagicFind(shurikenApplyType), 2, false, RoundingMode.HALF_UP)
         );
     }
 

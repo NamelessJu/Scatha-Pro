@@ -230,35 +230,13 @@ public class AchievementLogicManager
 
     public void updatePetDropAmountAchievements(boolean allowUnlock)
     {
-        int rarePetDrops = scathaPro.getProfileData().rarePetDrops.get();
-        int epicPetDrops = scathaPro.getProfileData().epicPetDrops.get();
-        int legendaryPetDrops = scathaPro.getProfileData().legendaryPetDrops.get();
+        int petDrops = scathaPro.getProfileData().petDrops.getTotal();
 
-        Achievement.scatha_pet_drop_1_rare.setProgress(rarePetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_2_rare.setProgress(rarePetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_3_rare.setProgress(rarePetDrops, allowUnlock);
-
-        Achievement.scatha_pet_drop_1_epic.setProgress(epicPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_2_epic.setProgress(epicPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_3_epic.setProgress(epicPetDrops, allowUnlock);
-
-        Achievement.scatha_pet_drop_1_legendary.setProgress(legendaryPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_2_legendary.setProgress(legendaryPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_3_legendary.setProgress(legendaryPetDrops, allowUnlock);
-
-        Achievement.scatha_pet_drop_each.setProgress(
-            (rarePetDrops > 0 ? 1 : 0)
-            + (epicPetDrops > 0 ? 1 : 0)
-            + (legendaryPetDrops > 0 ? 1 : 0),
-            allowUnlock
-        );
-
-        int totalPetDrops = rarePetDrops + epicPetDrops + legendaryPetDrops;
-        Achievement.scatha_pet_drop_any_1.setProgress(totalPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_any_2.setProgress(totalPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_any_3.setProgress(totalPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_any_4.setProgress(totalPetDrops, allowUnlock);
-        Achievement.scatha_pet_drop_any_repeatable.setRepeatingProgress(Achievement.scatha_pet_drop_any_4.goal, totalPetDrops, allowUnlock);
+        Achievement.scatha_pet_drop_any_1.setProgress(petDrops, allowUnlock);
+        Achievement.scatha_pet_drop_any_2.setProgress(petDrops, allowUnlock);
+        Achievement.scatha_pet_drop_any_3.setProgress(petDrops, allowUnlock);
+        Achievement.scatha_pet_drop_any_4.setProgress(petDrops, allowUnlock);
+        Achievement.scatha_pet_drop_any_repeatable.setRepeatingProgress(Achievement.scatha_pet_drop_any_4.goal, petDrops, allowUnlock);
 
         updateAlphaPetDropsAchievement();
     }
@@ -271,7 +249,7 @@ public class AchievementLogicManager
         for (PersistentData.ProfileData profileData : playerData.profiles)
         {
             if (profileData.hypixelEnvironment.get() != HypixelEnvironment.ALPHA) continue;
-            alphaDrops += profileData.rarePetDrops.get() + profileData.epicPetDrops.get() + profileData.legendaryPetDrops.get();
+            alphaDrops += profileData.petDrops.getTotal();
         }
         if (alphaDrops <= 0) return;
 

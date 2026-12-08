@@ -3,7 +3,6 @@
     "package": "namelessju.scathapro.mixin",
     "compatibilityLevel": "${java}",
     "client": [
-        "AbstractContainerMenuMixin",
         "ArmorStandMixin",
         "ArmorStandRendererMixin",
         "ArmorStandRenderStateMixin",

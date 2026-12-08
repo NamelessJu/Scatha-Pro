@@ -37,9 +37,8 @@ public class ProfileStatsParser extends ContainerScreenParser
         List<Component> loreLines = itemLore.lines();
 
         boolean magicFindFound = false;
-        boolean petLuckFound = false;
 
-        for (int i = 3; i < loreLines.size() && (!magicFindFound || !petLuckFound); i ++)
+        for (int i = 3; i < loreLines.size() && !magicFindFound; i ++)
         {
             String loreLine = StringDecomposer.getPlainText(loreLines.get(i));
 
@@ -69,36 +68,6 @@ public class ProfileStatsParser extends ContainerScreenParser
 
                     scathaPro.chatManager.sendValueUpdatedMessage(
                         "saved Magic Find", currentMagicFind, magicFind
-                    );
-                }
-            }
-
-            // " # Pet Luck 123.4"
-            else if (loreLine.length() >= 13 && loreLine.startsWith("Pet Luck", 3))
-            {
-                petLuckFound = true;
-
-                float petLuck;
-                try
-                {
-                    loreLine = loreLine.substring(12).replace(",", "");
-                    petLuck = Float.parseFloat(loreLine);
-                }
-                catch (Exception e)
-                {
-                    ScathaPro.LOGGER.error("Profile Stats Parser: Found Pet Luck entry but failed to parse number! (\"{}\")", loreLine);
-                    continue;
-                }
-
-                float currentPetLuck = scathaPro.getProfileData().petLuck.getOr(-1f);
-                if (petLuck >= 0f && petLuck != currentPetLuck)
-                {
-                    scathaPro.getProfileData().petLuck.set(petLuck);
-                    scathaPro.persistentData.save();
-                    scathaPro.mainOverlay.updateProfileStats();
-
-                    scathaPro.chatManager.sendValueUpdatedMessage(
-                        "saved Pet Luck", currentPetLuck, petLuck
                     );
                 }
             }

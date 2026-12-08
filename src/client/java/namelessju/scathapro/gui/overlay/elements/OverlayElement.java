@@ -1,6 +1,6 @@
 package namelessju.scathapro.gui.overlay.elements;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
@@ -9,7 +9,7 @@ import org.jspecify.annotations.Nullable;
 
 public abstract class OverlayElement
 {
-    public enum Alignment implements DisplayNameProvider
+    public enum Alignment implements DisplayTextProvider
     {
         LEFT("Left"), CENTER("Center"), RIGHT("Right");
 
@@ -21,7 +21,7 @@ public abstract class OverlayElement
         }
 
         @Override
-        public @NonNull String getDisplayName()
+        public @NonNull String getDisplayText()
         {
             return displayName;
         }

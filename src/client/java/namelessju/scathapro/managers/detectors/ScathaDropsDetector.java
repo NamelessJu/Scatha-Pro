@@ -66,7 +66,7 @@ public class ScathaDropsDetector
                         {
                             for (Rarity knownRarity : Rarity.KNOWN_RARITIES)
                             {
-                                if (knownRarity.getTierString().equals(petTier))
+                                if (knownRarity.petTierID.equals(petTier))
                                 {
                                     rarity = knownRarity;
                                     break;

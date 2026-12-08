@@ -20,9 +20,10 @@ public class AchievementPinsSettings extends ConfigScreen
         addTitleHeader();
 
         GridBuilder gridBuilder = new GridBuilder();
+        gridBuilder.addSingleCell(settingWidgets.achievementPinsVisibility.build());
+        gridBuilder.addSingleCell(settingWidgets.achievementPinsScale.build());
         gridBuilder.addSingleCell(settingWidgets.achievementPinsPositionX.build());
         gridBuilder.addSingleCell(settingWidgets.achievementPinsPositionY.build());
-        gridBuilder.addFullWidth(settingWidgets.achievementPinsScale.build());
         gridBuilder.addSingleCell(settingWidgets.achievementPinsNameSeconds.build());
         gridBuilder.addSingleCell(settingWidgets.achievementPinsDescriptionSeconds.build());
         addDoneButtonFooterWithWidget(gridBuilder.getGrid());

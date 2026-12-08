@@ -22,8 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
 {
     private StringWidget resultLabel;
-    private EditBox scathaPetPriceRareInput, scathaPetPriceEpicInput, scathaPetPriceLegendaryInput;
-    private EditBox magicFindInput, petLuckInput, scathaRateInput;
+    private EditBox scathaPetPriceInput, magicFindInput, scathaRateInput;
 
     public AverageMoneyCalculatorScreen(ScathaPro scathaPro, Screen parentScreen)
     {
@@ -35,48 +34,31 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
     {
         addTitleHeader();
 
-        GridBuilder gridBuilder = new GridBuilder(3);
+        GridBuilder gridBuilder = new GridBuilder();
 
-        gridBuilder.addFullWidth(new StringWidget(Component.literal("Scatha Pet Prices (In Million):").withColor(TextColor.YELLOW), font), true, false);
-        gridBuilder.addSingleCell(scathaPetPriceRareInput = makeEditBox(
-            "Rare Scatha Pet Price (In Million)", "Rare", Style.EMPTY.withColor(TextColor.BLUE)
+        gridBuilder.addSingleCell(new StringWidget(Component.literal("Scatha Kills Per Hour:").withColor(TextColor.RED), font), true, false);
+        gridBuilder.addSingleCell(new StringWidget(Component.literal("Common Scatha Price (In M):").withColor(TextColor.YELLOW), font), true, false);
+        gridBuilder.addSingleCell(scathaRateInput = makeEditBox(
+            "Scatha Kills Per Hour", "...", Style.EMPTY.withColor(TextColor.RED)
         ));
-        gridBuilder.addSingleCell(scathaPetPriceEpicInput = makeEditBox(
-            "Epic Scatha Pet Price (In Million)", "Epic", Style.EMPTY.withColor(TextColor.DARK_PURPLE)
+        gridBuilder.addSingleCell(scathaPetPriceInput = makeEditBox(
+            "Common Scatha Pet Price (In Million)", "...", Style.EMPTY
         ));
-        gridBuilder.addSingleCell(scathaPetPriceLegendaryInput = makeEditBox(
-            "Legendary Scatha Pet Price (In Million)", "Legendary", Style.EMPTY.withColor(TextColor.GOLD)
-        ));
-        gridBuilder.addMultipliedGap(0.5f);
+        gridBuilder.addAbsoluteGap(8);
         gridBuilder.addSingleCell(new StringWidget(Component.literal("Magic Find:").withColor(TextColor.AQUA), font), true, false);
-        gridBuilder.addSingleCell(new StringWidget(Component.literal("Pet Luck:").withColor(TextColor.LIGHT_PURPLE), font), true, false);
         gridBuilder.addEmptyCell();
         gridBuilder.addSingleCell(magicFindInput = makeEditBox(
             "Magic Find", "0", Style.EMPTY.withColor(TextColor.AQUA)
         )).setTooltip(tooltip("Remember to add\nBestiary Magic Find!"));
-        gridBuilder.addSingleCell(petLuckInput = makeEditBox(
-            "Pet Luck", "0", Style.EMPTY.withColor(TextColor.LIGHT_PURPLE)
-        ));
-        gridBuilder.addSingleCell(Button.builder(Component.literal("Import Saved EMF"),
-            _ -> {
-                setValue(magicFindInput, scathaPro.persistentDataProfileManager.getTotalMagicFind(null));
-                setValue(petLuckInput, scathaPro.getProfileData().petLuck.getOr(-1f));
-            }
-        ).build()).setTooltip(tooltip("""
-                Sets Magic Find and Pet Luck
-                from the saved Scatha farming
-                MF, Bestiary MF and PL values"""));
-        gridBuilder.addMultipliedGap(0.5f);
-        gridBuilder.addFullWidth(new StringWidget(Component.literal("Scatha Kills Per Hour:").withColor(TextColor.RED), font), true, false);
-        gridBuilder.addFullWidth(scathaRateInput = makeEditBox(
-            "Scatha Kills Per Hour", null, Style.EMPTY.withColor(TextColor.RED)
-        ));
+        gridBuilder.addSingleCell(Button.builder(Component.literal("Import Saved MF"),
+            _ -> setValue(magicFindInput, scathaPro.persistentDataProfileManager.getTotalMagicFind(null))
+        ).build()).setTooltip(tooltip("Sets Magic Find from the saved\nScatha farming Magic Find value"));
         gridBuilder.addMultipliedGap(0.5f);
         gridBuilder.addFullWidth(resultLabel = new StringWidget(Component.empty(), font), false, false);
         gridBuilder.addFullWidth(new MultiLineTextWidget(Component.literal("""
                 This is just the earned money from pet drops alone.
-                Passive money from mined blocks etc. isn't included in
-                this calculation and gets added on top of this result!"""
+                Passive money from mined blocks & other drops isn't included
+                in this calculation and gets added on top of this result!"""
             ).withColor(TextColor.GRAY), font
         ).setCentered(true), false, false);
 
@@ -90,11 +72,8 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
     {
         super.init();
 
-        setValue(scathaPetPriceRareInput, scathaPro.persistentData.avgMoneyCalcScathaPriceRare.get());
-        setValue(scathaPetPriceEpicInput, scathaPro.persistentData.avgMoneyCalcScathaPriceEpic.get());
-        setValue(scathaPetPriceLegendaryInput, scathaPro.persistentData.avgMoneyCalcScathaPriceLegendary.get());
+        setValue(scathaPetPriceInput, scathaPro.coreManager.avgMoneyCalcScathaPrice);
         setValue(magicFindInput, scathaPro.coreManager.avgMoneyCalcMagicFind);
-        setValue(petLuckInput, scathaPro.coreManager.avgMoneyCalcPetLuck);
         setValue(scathaRateInput, scathaPro.coreManager.avgMoneyCalcScathaRate);
 
         calculate();
@@ -105,36 +84,24 @@ public class AverageMoneyCalculatorScreen extends ScathaProLayoutScreen
     {
         super.removed();
 
+        scathaPro.coreManager.avgMoneyCalcScathaPrice = getEditBoxNumberValue(scathaPetPriceInput, -1f);
         scathaPro.coreManager.avgMoneyCalcMagicFind = getEditBoxNumberValue(magicFindInput, -1f);
-        scathaPro.coreManager.avgMoneyCalcPetLuck = getEditBoxNumberValue(petLuckInput, -1f);
         scathaPro.coreManager.avgMoneyCalcScathaRate = getEditBoxNumberValue(scathaRateInput, -1f);
 
-        scathaPro.persistentData.avgMoneyCalcScathaPriceRare.set(getEditBoxNumberValue(scathaPetPriceRareInput, null));
-        scathaPro.persistentData.avgMoneyCalcScathaPriceEpic.set(getEditBoxNumberValue(scathaPetPriceEpicInput, null));
-        scathaPro.persistentData.avgMoneyCalcScathaPriceLegendary.set(getEditBoxNumberValue(scathaPetPriceLegendaryInput, null));
         scathaPro.persistentData.save();
     }
 
     private void calculate()
     {
-        float priceRare = getEditBoxNumberValue(scathaPetPriceRareInput, 0f);
-        float priceEpic = getEditBoxNumberValue(scathaPetPriceEpicInput, 0f);
-        float priceLegendary = getEditBoxNumberValue(scathaPetPriceLegendaryInput, 0f);
+        float price = getEditBoxNumberValue(scathaPetPriceInput, 0f);
         float scathaRate = getEditBoxNumberValue(scathaRateInput, 0f);
 
         float result = -1f;
 
-        if (priceRare > 0f && priceEpic > 0f && priceLegendary > 0f && scathaRate > 0f)
+        if (price > 0f && scathaRate > 0f)
         {
-            float anyChance = Constants.scathaPetBaseChanceRare + Constants.scathaPetBaseChanceEpic + Constants.scathaPetBaseChanceLegendary;
-
-            float priceAverage = (Constants.scathaPetBaseChanceRare / anyChance) * priceRare
-                + (Constants.scathaPetBaseChanceEpic / anyChance) * priceEpic
-                + (Constants.scathaPetBaseChanceLegendary / anyChance) * priceLegendary;
-
-            float emf = getEditBoxNumberValue(magicFindInput, 0f) + getEditBoxNumberValue(petLuckInput, 0f);
-
-            result = priceAverage / ((1f / (anyChance * (1f + emf / 100f))) / scathaRate);
+            float mf = getEditBoxNumberValue(magicFindInput, 0f);
+            result = price / ((1f / (Constants.scathaPetBaseChance * (1f + mf / 100f))) / scathaRate);
         }
 
         resultLabel.setMessage(

@@ -11,6 +11,7 @@ import namelessju.scathapro.events.framework.ScathaProEvent;
 import namelessju.scathapro.miscellaneous.IteratorWrapperImmutable;
 import namelessju.scathapro.util.JsonUtil;
 import namelessju.scathapro.util.TextUtil;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -95,6 +96,29 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
             if (event.getListenerCount() <= 0) return null;
             return event;
         }
+    }
+
+    public abstract static class StringPrimitiveSerializer<T> implements JsonValue.Serializer<T, JsonPrimitive>
+    {
+        @Override
+        public @Nullable T jsonToValue(JsonPrimitive jsonPrimitive)
+        {
+            if (jsonPrimitive.isString())
+            {
+                return stringToValue(jsonPrimitive.getAsString());
+            }
+            return null;
+        }
+
+        @Override
+        public JsonPrimitive valueToJson(T value)
+        {
+            return new JsonPrimitive(valueToString(value));
+        }
+
+        public abstract @Nullable T stringToValue(String string);
+
+        public abstract String valueToString(T value);
     }
 
     public static class ObjectValue implements JsonValue
@@ -397,6 +421,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
             return Optional.ofNullable(value);
         }
 
+        @Contract(pure = true)
         public T getOr(T nullReplacement)
         {
             return value != null ? value : nullReplacement;
@@ -463,6 +488,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         /**
          * Returns the value - may be null!
          */
+        @Contract(pure = true)
         public @Nullable T get()
         {
             return value;
@@ -490,6 +516,7 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         /**
          * Returns the current value if one is set, otherwise returns the default value
          */
+        @Contract(pure = true)
         public T get()
         {
             if (value == null) return defaultValue;
@@ -503,19 +530,18 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         }
     }
 
-    public static JsonValue.Serializer<String, JsonPrimitive> STRING_SERIALIZER = new JsonValue.Serializer<>()
+    public static StringPrimitiveSerializer<String> STRING_SERIALIZER = new StringPrimitiveSerializer<>()
     {
         @Override
-        public @Nullable String jsonToValue(JsonPrimitive jsonPrimitive)
+        public String stringToValue(String string)
         {
-            if (jsonPrimitive.isString()) return jsonPrimitive.getAsString();
-            return null;
+            return string;
         }
 
         @Override
-        public JsonPrimitive valueToJson(String value)
+        public String valueToString(String value)
         {
-            return new JsonPrimitive(value);
+            return value;
         }
     };
 
@@ -605,31 +631,22 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
         }
     };
 
-    public static final JsonValue.Serializer<UUID, JsonPrimitive> UUID_SERIALIZER = new JsonValue.Serializer<>()
+    public static final StringPrimitiveSerializer<UUID> UUID_SERIALIZER = new StringPrimitiveSerializer<>()
     {
         @Override
-        public @Nullable UUID jsonToValue(JsonPrimitive jsonPrimitive)
+        public UUID stringToValue(String string)
         {
-            if (jsonPrimitive.isString())
-            {
-                String uuidString = jsonPrimitive.getAsString();
-                try
-                {
-                    return TextUtil.parseUUID(uuidString);
-                }
-                catch (IllegalArgumentException ignored) {}
-            }
-            return null;
+            return TextUtil.parseUUID(string);
         }
 
         @Override
-        public JsonPrimitive valueToJson(UUID value)
+        public String valueToString(UUID value)
         {
-            return new JsonPrimitive(value.toString());
+            return value.toString();
         }
     };
 
-    public static class EnumSerializer<T extends Enum<T>> implements JsonValue.Serializer<T, JsonPrimitive>
+    public static class EnumSerializer<T extends Enum<T>> extends StringPrimitiveSerializer<T>
     {
         private final Class<T> type;
 
@@ -638,28 +655,22 @@ public abstract class JsonFile<F extends JsonFile<F, V>, V extends JsonFile.Json
             this.type = Objects.requireNonNull(type);
         }
 
-        @Override
-        public @Nullable T jsonToValue(JsonPrimitive jsonPrimitive)
+        public @Nullable T stringToValue(String string)
         {
-            if (jsonPrimitive.isString())
+            if (!string.isEmpty())
             {
-                String stringValue = jsonPrimitive.getAsString();
-                if (!stringValue.isEmpty())
+                try
                 {
-                    try
-                    {
-                        return Enum.valueOf(type, stringValue);
-                    }
-                    catch (Exception ignored) {}
+                    return Enum.valueOf(type, string);
                 }
+                catch (Exception ignored) {}
             }
             return null;
         }
 
-        @Override
-        public JsonPrimitive valueToJson(T value)
+        public String valueToString(T value)
         {
-            return new JsonPrimitive(value.name());
+            return value.name();
         }
     }
 

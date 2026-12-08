@@ -8,10 +8,12 @@ import com.google.gson.JsonPrimitive;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.achievements.PinnedAchievements;
 import namelessju.scathapro.achievements.UnlockedAchievements;
+import namelessju.scathapro.events.framework.DataEvent;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.files.framework.ObjectRootJsonFile;
 import namelessju.scathapro.miscellaneous.data.MagicFindSource;
 import namelessju.scathapro.miscellaneous.data.enums.HypixelEnvironment;
+import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.miscellaneous.data.enums.ShardsAttribute;
 import namelessju.scathapro.miscellaneous.data.enums.WitchesStew;
 import namelessju.scathapro.util.JsonUtil;
@@ -22,8 +24,11 @@ import org.jspecify.annotations.Nullable;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 public class PersistentData extends ObjectRootJsonFile<PersistentData>
@@ -57,6 +62,8 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
 
     public final static class ProfileData extends ObjectValue
     {
+        public final static EnumSerializer<HypixelEnvironment> HYPIXEL_ENVIRONMENT_SERIALIZER = new EnumSerializer<>(HypixelEnvironment.class);
+
         public ProfileData(UUID profileID, HypixelEnvironment environment)
         {
             this.profileID.set(profileID);
@@ -70,7 +77,7 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
 
         public final PrimitiveValueNullable<UUID> profileID = addPrimitiveNullable("profileID", UUID_SERIALIZER);
         public final PrimitiveValueNullable<HypixelEnvironment> hypixelEnvironment
-            = addPrimitiveNullable("hypixelEnvironment", new EnumSerializer<>(HypixelEnvironment.class));
+            = addPrimitiveNullable("hypixelEnvironment", HYPIXEL_ENVIRONMENT_SERIALIZER);
         public final BooleanValue unconnectedDataImportShown
             = addBoolean("unconnectedDataImportShown", false);
 
@@ -82,12 +89,7 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
         public final PrimitiveValueWithDefault<Integer> bestiaryRank
             = addPrimitiveWithDefault("wormKills.bestiaryRank", INTEGER_SERIALIZER, -1);
 
-        public final PrimitiveValueWithDefault<Integer> rarePetDrops
-            = addPrimitiveWithDefault("petDrops.rare", INTEGER_SERIALIZER, 0);
-        public final PrimitiveValueWithDefault<Integer> epicPetDrops
-            = addPrimitiveWithDefault("petDrops.epic", INTEGER_SERIALIZER, 0);
-        public final PrimitiveValueWithDefault<Integer> legendaryPetDrops
-            = addPrimitiveWithDefault("petDrops.legendary", INTEGER_SERIALIZER, 0);
+        public final PetDropsValue petDrops = addValue("petDrops", new PetDropsValue());
 
         public final PrimitiveValueWithDefault<Integer> blockBransDropped
             = addPrimitiveWithDefault("extraDrops.blockBrans", INTEGER_SERIALIZER, 0);
@@ -122,8 +124,6 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
             = addPrimitiveNullable("profileStats.magicFind", FLOAT_SERIALIZER);
         public final PrimitiveValueNullable<Float> wormBestiaryMagicFind
             = addPrimitiveNullable("profileStats.wormBestiaryMagicFind", FLOAT_SERIALIZER);
-        public final PrimitiveValueNullable<Float> petLuck
-            = addPrimitiveNullable("profileStats.petLuck", FLOAT_SERIALIZER);
 
         public final MagicFindSourceValue<WitchesStew> witchesStewsEaten
             = addValue("profileStats.witchesStewsEaten", new MagicFindSourceValue<>(WitchesStew.class, false));
@@ -149,13 +149,6 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
     public final PrimitiveValueNullable<String> lastUsedModVersion
         = root.addPrimitiveNullable("lastUsedModVersion", STRING_SERIALIZER);
 
-    public final PrimitiveValueNullable<Float> avgMoneyCalcScathaPriceRare
-        = root.addPrimitiveNullable("averageMoneyCalculator.scathaPriceRare", FLOAT_SERIALIZER);
-    public final PrimitiveValueNullable<Float> avgMoneyCalcScathaPriceEpic
-        = root.addPrimitiveNullable("averageMoneyCalculator.scathaPriceEpic", FLOAT_SERIALIZER);
-    public final PrimitiveValueNullable<Float> avgMoneyCalcScathaPriceLegendary
-        = root.addPrimitiveNullable("averageMoneyCalculator.scathaPriceLegendary", FLOAT_SERIALIZER);
-
 
     private static final JsonValue.Serializer<LocalDate, JsonPrimitive> DATE_SERIALIZER = new JsonValue.Serializer<>()
     {
@@ -179,6 +172,111 @@ public class PersistentData extends ObjectRootJsonFile<PersistentData>
             return new JsonPrimitive(value.format(DateTimeFormatter.ISO_LOCAL_DATE));
         }
     };
+
+    @NullMarked
+    public static final class PetDropsValue implements JsonValue, ValueWithEvents
+    {
+        private static final EnumSerializer<Rarity> RARITY_SERIALIZER = new EnumSerializer<>(Rarity.class);
+
+        private final EnumMap<Rarity, Integer> amountsPerRarity = new EnumMap<>(Rarity.class);
+
+        private @Nullable DataEvent<PetDropsValue> amountsChangedEvent = null;
+
+        public void set(Rarity rarity, int amount)
+        {
+            Objects.requireNonNull(rarity);
+            if (amount < 0) amount = 0;
+            if (amount > 0) amountsPerRarity.put(rarity, amount);
+            else amountsPerRarity.remove(rarity);
+
+            if (amountsChangedEvent != null) amountsChangedEvent.trigger(this);
+        }
+
+        public int get(Rarity rarity)
+        {
+            Integer amount = amountsPerRarity.get(rarity);
+            if (amount == null || amount < 0) return 0;
+            return amount;
+        }
+
+        public int getTotal()
+        {
+            int total = 0;
+            for (int value : amountsPerRarity.values())
+            {
+                if (value <= 0) continue;
+                total += value;
+            }
+            return total;
+        }
+
+        @Override
+        public void reset()
+        {
+            amountsPerRarity.clear();
+            if (amountsChangedEvent != null) amountsChangedEvent.trigger(this);
+        }
+
+        @Override
+        public boolean hasValue()
+        {
+            return !amountsPerRarity.isEmpty();
+        }
+
+        @Override
+        public void loadFromJson(@Nullable JsonElement jsonElement)
+        {
+            amountsPerRarity.clear();
+
+            if (jsonElement instanceof JsonObject jsonObject)
+            {
+                for (Map.Entry<String, JsonElement> entry : jsonObject.entrySet())
+                {
+                    if (entry.getValue() instanceof JsonPrimitive valueJsonPrimitive)
+                    {
+                        Rarity rarity = RARITY_SERIALIZER.stringToValue(entry.getKey());
+                        Integer amount = INTEGER_SERIALIZER.jsonToValue(valueJsonPrimitive);
+                        if (rarity != null && amount != null) amountsPerRarity.put(rarity, amount);
+                    }
+                }
+            }
+
+            if (amountsChangedEvent != null) amountsChangedEvent.trigger(this);
+        }
+
+        @Override
+        public JsonElement getAsJson(JsonFile<?, ?> jsonFile)
+        {
+            JsonObject jsonObject = new JsonObject();
+            for (Map.Entry<Rarity, Integer> entry : amountsPerRarity.entrySet())
+            {
+                jsonObject.add(RARITY_SERIALIZER.valueToString(entry.getKey()), new JsonPrimitive(entry.getValue()));
+            }
+            return jsonObject;
+        }
+
+        public Set<Map.Entry<Rarity, Integer>> entrySet()
+        {
+            return amountsPerRarity.entrySet();
+        }
+
+        public void onAmountsChanged(DataEvent.Listener<PetDropsValue> listener)
+        {
+            if (amountsChangedEvent == null) amountsChangedEvent = new DataEvent<>();
+            amountsChangedEvent.addListener(listener);
+        }
+
+        public void removeOnAmountsChanged(DataEvent.Listener<PetDropsValue> listener)
+        {
+            amountsChangedEvent = JsonValue.handleNullableEventRemoveListener(amountsChangedEvent, listener);
+        }
+
+        @Override
+        public void clearAllListeners()
+        {
+            amountsChangedEvent = null;
+        }
+    }
 
     @NullMarked
     public static final class MagicFindSourceValue<T extends Enum<T> & MagicFindSource> implements JsonValue

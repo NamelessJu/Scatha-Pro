@@ -348,29 +348,20 @@ public class LegacyConfig extends ReadOnlyFile
 
             switch (statsMode)
             {
-                case "ADD_PET_LUCK":
-                    scathaPro.config.miscellaneous.dropMessageMagicFindMode.set(getAbbreviatableMode());
-                    scathaPro.config.miscellaneous.dropMessagePetLuckMode.set(getAbbreviatableMode());
-                    scathaPro.config.miscellaneous.dropMessageEmfMode.set(null);
-                    break;
                 case "ADD_PET_LUCK_AND_EMF":
                     scathaPro.config.miscellaneous.dropMessageMagicFindMode.set(getAbbreviatableMode());
-                    scathaPro.config.miscellaneous.dropMessagePetLuckMode.set(getAbbreviatableMode());
                     scathaPro.config.miscellaneous.dropMessageEmfMode.set(DropMessageStatMode.SHORT_NAME);
                     break;
                 case "EMF_ONLY_FULL_NAME":
                     scathaPro.config.miscellaneous.dropMessageMagicFindMode.set(null);
-                    scathaPro.config.miscellaneous.dropMessagePetLuckMode.set(null);
                     scathaPro.config.miscellaneous.dropMessageEmfMode.set(DropMessageStatMode.FULL_NAME);
                     break;
                 case "EMF_ONLY":
                     scathaPro.config.miscellaneous.dropMessageMagicFindMode.set(null);
-                    scathaPro.config.miscellaneous.dropMessagePetLuckMode.set(null);
                     scathaPro.config.miscellaneous.dropMessageEmfMode.set(DropMessageStatMode.SHORT_NAME);
                     break;
                 case null, default:
                     scathaPro.config.miscellaneous.dropMessageMagicFindMode.set(getAbbreviatableMode());
-                    scathaPro.config.miscellaneous.dropMessagePetLuckMode.set(null);
                     scathaPro.config.miscellaneous.dropMessageEmfMode.set(null);
                     break;
             }

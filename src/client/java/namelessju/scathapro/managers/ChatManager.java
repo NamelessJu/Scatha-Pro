@@ -4,7 +4,7 @@ import namelessju.scathapro.Constants;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.miscellaneous.data.enums.ChatCopyButtonMode;
-import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
+import namelessju.scathapro.miscellaneous.data.enums.DropMessageScathaColor;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
 import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import namelessju.scathapro.mixin.ChatComponentAccessor;
@@ -212,10 +212,18 @@ public class ChatManager
         MutableComponent newMessage = Component.empty().append(
             Component.literal("PET DROP! ").withStyle(Style.EMPTY.withColor(TextColor.GOLD).withBold(true))
         );
-        Component petName = Component.literal("Scatha").setStyle(rarity.style);
+        MutableComponent petName = Component.literal("Scatha").setStyle(rarity.style);
+
+        // Emphasize Scatha text
+
+        DropMessageScathaColor scathaColor = scathaPro.config.miscellaneous.dropMessageEmphasizeScathaText.get();
+        if (scathaColor != null)
+        {
+            petName.withColor(scathaColor.color);
+        }
 
         // Add rarity text
-
+        /*
         DropMessageRarityMode rarityMode = scathaPro.config.miscellaneous.dropMessageRarityMode.get();
         if (rarityMode != null)
         {
@@ -236,6 +244,7 @@ public class ChatManager
             if (rarityMode.isPrefix) petName = Component.empty().append(rarityComponentRoot).append(" ").append(petName);
             else petName = Component.empty().append(petName).append(" ").append(rarityComponentRoot);
         }
+        */
 
         newMessage.append(petName);
 
@@ -247,26 +256,16 @@ public class ChatManager
             scathaPro.persistentDataProfileManager.getTotalMagicFindComponent(allowShuriken ? PersistentDataProfileManager.ShurikenApplyType.FROM_LAST_KILL : null, true),
             "Magic Find", "MF"
         );
-        statsComponent = addPetDropStatComponent(statsComponent,
-            scathaPro.config.miscellaneous.dropMessagePetLuckMode,
-            scathaPro.persistentDataProfileManager.getPetLuckComponent(true),
-            "Pet Luck", "PL"
-        );
-        statsComponent = addPetDropStatComponent(statsComponent,
-            scathaPro.config.miscellaneous.dropMessageEmfMode,
-            scathaPro.persistentDataProfileManager.getEffectiveMagicFindComponent(allowShuriken ? PersistentDataProfileManager.ShurikenApplyType.FROM_LAST_KILL : null),
-            "Effective Magic Find", "EMF"
-        );
         if (statsComponent != null)
         {
-            String statsUpdateCommand = "/" + scathaPro.mainCommand.getCommandName() + " profileStats";
+            String statsUpdateCommand = "/" + scathaPro.mainCommand.getCommandName() + " magicFind";
             Style statsStyle = Style.EMPTY.withColor(TextColor.GRAY);
             if (isClickable)
             {
                 statsStyle = statsStyle
                     .withHoverEvent(new HoverEvent.ShowText(
                         Component.literal("Click or use \"" + statsUpdateCommand
-                                + "\" to\nset the displayed stat values for future drops")
+                                + "\" to\nset the displayed value for future drops")
                             .withColor(TextColor.GRAY)
                     ))
                     .withClickEvent(new ClickEvent.RunCommand(statsUpdateCommand));

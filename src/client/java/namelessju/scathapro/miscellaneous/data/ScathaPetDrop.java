@@ -5,6 +5,7 @@ import namelessju.scathapro.Constants;
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.events.ScathaProEvents;
 import namelessju.scathapro.miscellaneous.data.enums.Rarity;
+import namelessju.scathapro.util.Util;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -76,7 +77,7 @@ public class ScathaPetDrop
                     particlePos.x, particlePos.y, particlePos.z, 0f, 0f, 0f,
                     List.of(new FireworkExplosion(
                         FireworkExplosion.Shape.SMALL_BALL,
-                        IntList.of(rarity.color), IntList.of(),
+                        IntList.of(Util.Color.YELLOW_HYPIXEL), IntList.of(),
                         false, true
                     ))
                     //? if >= 26.3

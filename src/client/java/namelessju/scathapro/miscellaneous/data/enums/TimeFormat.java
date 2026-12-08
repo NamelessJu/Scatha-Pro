@@ -1,6 +1,6 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import namelessju.scathapro.util.TimeUtil;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -11,7 +11,7 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.function.Supplier;
 
-public enum TimeFormat implements DisplayNameProvider
+public enum TimeFormat implements DisplayTextProvider
 {
     SYSTEM("Automatic", new SupplierTimeFormatterContainer(
         () -> getSystemTimeFormat().formatterContainer.hoursMinutesFormatter(),
@@ -77,7 +77,7 @@ public enum TimeFormat implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

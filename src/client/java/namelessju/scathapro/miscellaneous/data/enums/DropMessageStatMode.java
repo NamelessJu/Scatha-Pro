@@ -1,9 +1,9 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum DropMessageStatMode implements DisplayNameProvider
+public enum DropMessageStatMode implements DisplayTextProvider
 {
     NUMBER_ONLY("Number"),
     SHORT_NAME("Abbreviated"),
@@ -17,7 +17,7 @@ public enum DropMessageStatMode implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

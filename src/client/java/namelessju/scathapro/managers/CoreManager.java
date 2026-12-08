@@ -17,6 +17,7 @@ import namelessju.scathapro.managers.detectors.entities.EntityDetectionManager;
 import namelessju.scathapro.managers.detectors.entities.detected.DetectedWorm;
 import namelessju.scathapro.miscellaneous.data.UnconnectedProfileDataImport;
 import namelessju.scathapro.miscellaneous.data.enums.OldLobbyAlertTriggerMode;
+import namelessju.scathapro.mixin.PlayerTabOverlayAccessor;
 import namelessju.scathapro.util.TextUtil;
 import namelessju.scathapro.util.TimeUtil;
 import namelessju.scathapro.util.Util;
@@ -74,8 +75,8 @@ public class CoreManager
     public long tunnelVisionStartTime = -1;
     public boolean tunnelVisionWastedForRecovery = false;
 
+    public float avgMoneyCalcScathaPrice = -1f;
     public float avgMoneyCalcMagicFind = -1f;
-    public float avgMoneyCalcPetLuck = -1f;
     public float avgMoneyCalcScathaRate = -1f;
 
     public boolean scappaModeActiveTemp = false;
@@ -134,6 +135,12 @@ public class CoreManager
     {
         return getProfileData().scappaModeUnlocked.get()
             && (scappaModeActiveTemp || scathaPro.config.unlockables.scappaModeEnabled.get());
+    }
+
+    public boolean shouldRenderOverlays()
+    {
+        return !scathaPro.minecraft.debugEntries.isOverlayVisible()
+            && !((PlayerTabOverlayAccessor) scathaPro.minecraft.gui.hud.getTabList()).isVisible();
     }
 
     public void resetForNewLobby()

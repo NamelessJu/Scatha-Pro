@@ -59,7 +59,7 @@ import java.util.Queue;
 public abstract class ScathaPro
 {
     public static final String MOD_ID = /*$mod_id*/ "scathapro";
-    public static final String MOD_VERSION = /*$mod_version*/ "2.7";
+    public static final String MOD_VERSION = /*$mod_version*/ "2.8";
 
     /** The true mod name, not influenced by certain features */
     public static final String MOD_NAME = "Scatha-Pro";

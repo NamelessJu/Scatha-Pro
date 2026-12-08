@@ -1,6 +1,6 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import namelessju.scathapro.util.TimeUtil;
 import org.jspecify.annotations.NonNull;
 
@@ -11,7 +11,7 @@ import java.time.format.FormatStyle;
 import java.time.temporal.TemporalAccessor;
 import java.util.Locale;
 
-public enum DateFormat implements DisplayNameProvider
+public enum DateFormat implements DisplayTextProvider
 {
     SYSTEM("Automatic", DateTimeFormatter.ofPattern(
         DateTimeFormatterBuilder.getLocalizedDateTimePattern(
@@ -45,7 +45,7 @@ public enum DateFormat implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

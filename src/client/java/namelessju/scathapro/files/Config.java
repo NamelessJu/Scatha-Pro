@@ -18,9 +18,10 @@ import namelessju.scathapro.miscellaneous.data.enums.ChatCopyButtonMode;
 import namelessju.scathapro.miscellaneous.data.enums.ChatPrefixType;
 import namelessju.scathapro.miscellaneous.data.enums.DateFormat;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
+import namelessju.scathapro.miscellaneous.data.enums.DropMessageScathaColor;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
-import namelessju.scathapro.miscellaneous.data.enums.MaxGamblingReelFakeScathaRarity;
 import namelessju.scathapro.miscellaneous.data.enums.OldLobbyAlertTriggerMode;
+import namelessju.scathapro.miscellaneous.data.enums.PinnedAchievementsVisibility;
 import namelessju.scathapro.miscellaneous.data.enums.ScathaCoordsAction;
 import namelessju.scathapro.miscellaneous.data.enums.SecondaryWormStatsType;
 import namelessju.scathapro.miscellaneous.data.enums.TimeFormat;
@@ -174,11 +175,13 @@ public class Config extends ObjectRootJsonFile<Config>
     {
         public final BooleanValue playAlerts = addBoolean("playAlerts", true);
         public final BooleanValue playRepeatAlerts = addBoolean("playRepeatAlerts", true);
+        public final PrimitiveValueWithDefault<PinnedAchievementsVisibility> pinsVisibility
+            = addPrimitiveWithDefault("pins.visibility", new EnumSerializer<>(PinnedAchievementsVisibility.class), PinnedAchievementsVisibility.COPY_MAIN_OVERLAY);
         public final PrimitiveValueNullable<Float> pinsOverlayPositionX = addPrimitiveNullable("pins.overlayPositionX", FLOAT_SERIALIZER);
         public final PrimitiveValueNullable<Float> pinsOverlayPositionY = addPrimitiveNullable("pins.overlayPositionY", FLOAT_SERIALIZER);
         public final PrimitiveValueWithDefault<Float> pinsOverlayScale = addPrimitiveWithDefault("pins.overlayScale", FLOAT_SERIALIZER, 1f);
         public final PrimitiveValueWithDefault<Integer> pinsTextCycleNameSeconds
-            = addPrimitiveWithDefault("pins.textCycle.nameSeconds", INTEGER_SERIALIZER, 2);
+            = addPrimitiveWithDefault("pins.textCycle.nameSeconds", INTEGER_SERIALIZER, 0);
         public final PrimitiveValueWithDefault<Integer> pinsTextCycleDescriptionSeconds
             = addPrimitiveWithDefault("pins.textCycle.descriptionSeconds", INTEGER_SERIALIZER, 3);
         public final PrimitiveValueWithDefault<AchievementsListFilter> listFilter
@@ -285,6 +288,8 @@ public class Config extends ObjectRootJsonFile<Config>
         public final PrimitiveValueWithDefault<Integer> rotationLockIconOffsetY
             = addPrimitiveWithDefault("rotationLock.iconOffset.y", INTEGER_SERIALIZER, 0);
         // Drop message extension
+        public final PrimitiveValueNullable<DropMessageScathaColor> dropMessageEmphasizeScathaText
+            = addPrimitiveNullable("dropMessageExtension.emphasizeScathaText", new EnumSerializer<>(DropMessageScathaColor.class));
         public final PrimitiveValueNullable<DropMessageRarityMode> dropMessageRarityMode
             = addPrimitiveNullable("dropMessageExtension.rarity.addRarity", new EnumSerializer<>(DropMessageRarityMode.class));
         public final BooleanValue dropMessageRarityColored
@@ -293,8 +298,6 @@ public class Config extends ObjectRootJsonFile<Config>
             = addBoolean("dropMessageExtension.rarity.uppercase", false);
         public final PrimitiveValueNullable<DropMessageStatMode> dropMessageMagicFindMode
             = addPrimitiveNullable("dropMessageExtension.stats.addMagicFind", new EnumSerializer<>(DropMessageStatMode.class));
-        public final PrimitiveValueNullable<DropMessageStatMode> dropMessagePetLuckMode
-            = addPrimitiveNullable("dropMessageExtension.stats.addPetLuck", new EnumSerializer<>(DropMessageStatMode.class));
         public final PrimitiveValueNullable<DropMessageStatMode> dropMessageEmfMode
             = addPrimitiveNullable("dropMessageExtension.stats.addEffectiveMagicFind", new EnumSerializer<>(DropMessageStatMode.class));
         // Scatha Drops Gambling Reel
@@ -302,9 +305,8 @@ public class Config extends ObjectRootJsonFile<Config>
         public final MinMaxValue<Integer> dropsGamblingReelAnimationTicks
             = addValue("scathaDropsSlotMachine.animationDurationTicks", new MinMaxValue<>(120, 120, INTEGER_SERIALIZER));
         public final PrimitiveValueWithDefault<Float> dropsGamblingReelScaleMultiplier = addPrimitiveWithDefault("scathaDropsSlotMachine.scaleMultiplier", FLOAT_SERIALIZER, 1f);
-        public final PrimitiveValueWithDefault<MaxGamblingReelFakeScathaRarity> dropsGamblingReelMaxFakeScathaRarity
-            = addPrimitiveWithDefault("scathaDropsSlotMachine.maxFakeScathaRarity", new EnumSerializer<>(MaxGamblingReelFakeScathaRarity.class), MaxGamblingReelFakeScathaRarity.LEGENDARY);
-        public final BooleanValue dropsGamblingReelHidePetRarity = addBoolean("scathaDropsSlotMachine.hidePetRarity", false);
+        public final PrimitiveValueWithDefault<Float> dropsGamblingReelScathaPetChance = addPrimitiveWithDefault("scathaDropsSlotMachine.scathaPetChance", FLOAT_SERIALIZER, 0.2f);
+        public final BooleanValue dropsGamblingReelPrioritizeNearWin = addBoolean("scathaDropsSlotMachine.prioritizeNearWin", false);
         public final BooleanValue dropsGamblingReelApplyRandomOffset = addBoolean("scathaDropsSlotMachine.applyRandomOffset", false);
         // Other
         public final BooleanValue aprilFoolsFakeDropEnabled = addBoolean("aprilFoolsFakeDropEnabled", true);

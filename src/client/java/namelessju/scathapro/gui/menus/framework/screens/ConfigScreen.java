@@ -7,7 +7,7 @@ import namelessju.scathapro.gui.menus.framework.widgets.sliders.FloatSlider;
 import namelessju.scathapro.gui.menus.framework.widgets.sliders.IntegerSlider;
 import namelessju.scathapro.gui.menus.framework.widgets.sliders.ScathaProSlider;
 import namelessju.scathapro.gui.menus.widgets.SettingWidgets;
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.screens.Screen;
@@ -89,7 +89,7 @@ public abstract class ConfigScreen extends ScathaProLayoutScreen
         );
     }
 
-    public static <T extends Enum<T> & @NonNull DisplayNameProvider> CycleButton<T> enumCycleButton(
+    public static <T extends Enum<T> & @NonNull DisplayTextProvider> CycleButton<T> enumCycleButton(
         @NonNull Class<T> enumClass, @NonNull String text,
         JsonFile.@NonNull PrimitiveValueWithDefault<T> configValue,
         OptionInstance.@Nullable TooltipSupplier<T> tooltipSupplier,
@@ -97,7 +97,7 @@ public abstract class ConfigScreen extends ScathaProLayoutScreen
     )
     {
         return CycleButton
-            .builder(value -> Component.literal(value.getDisplayName()), configValue.get())
+            .builder(value -> Component.literal(value.getDisplayText()), configValue.get())
             .withValues(enumClass.getEnumConstants())
             .withTooltip(tooltipSupplier != null ? tooltipSupplier : _ -> null)
             .create(
@@ -109,7 +109,7 @@ public abstract class ConfigScreen extends ScathaProLayoutScreen
             );
     }
 
-    public static <T extends Enum<T> & @NonNull DisplayNameProvider> CycleButton<Optional<@Nullable T>> nullableEnumCycleButton(
+    public static <T extends Enum<T> & @NonNull DisplayTextProvider> CycleButton<Optional<@Nullable T>> nullableEnumCycleButton(
         @NonNull Class<@Nullable T> enumClass, @NonNull String text,
         JsonFile.@NonNull PrimitiveValueNullable<T> configValue, @Nullable String nullText,
         OptionInstance.@Nullable TooltipSupplier<Optional<@Nullable T>> tooltipSupplier,
@@ -119,7 +119,7 @@ public abstract class ConfigScreen extends ScathaProLayoutScreen
         return CycleButton
             .builder(
                 optionalValue -> {
-                    if (optionalValue.isPresent()) return Component.literal(optionalValue.get().getDisplayName());
+                    if (optionalValue.isPresent()) return Component.literal(optionalValue.get().getDisplayText());
                     else if (nullText != null) return Component.literal(nullText);
                     return CommonComponents.OPTION_OFF;
                 },

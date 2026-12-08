@@ -2,7 +2,7 @@ package namelessju.scathapro.miscellaneous.data;
 
 import org.jspecify.annotations.NonNull;
 
-public interface DisplayNameProvider
+public interface DisplayTextProvider
 {
-    @NonNull String getDisplayName();
+    @NonNull String getDisplayText();
 }

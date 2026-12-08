@@ -1,10 +1,10 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
 import namelessju.scathapro.files.Config;
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum OldLobbyAlertTriggerMode implements DisplayNameProvider
+public enum OldLobbyAlertTriggerMode implements DisplayTextProvider
 {
     ALWAYS("Always"), ON_JOIN("Lobby Join"), ON_NEW_DAY("New Day Start");
 
@@ -16,7 +16,7 @@ public enum OldLobbyAlertTriggerMode implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

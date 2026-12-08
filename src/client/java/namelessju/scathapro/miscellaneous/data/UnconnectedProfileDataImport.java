@@ -2,7 +2,6 @@ package namelessju.scathapro.miscellaneous.data;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.files.PersistentData;
-import namelessju.scathapro.util.UnicodeSymbol;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
@@ -32,18 +31,7 @@ public record UnconnectedProfileDataImport(PersistentData.PlayerData playerData,
         MutableComponent component = Component.empty()
             .append("Scatha kills: " + data.scathaKills.get() + "\n")
             .append("Stoneworm kills: " + data.stonewormKills.get() + "\n")
-            .append(
-                Component.literal("Pet Drops: ")
-                    .append(UnicodeSymbol.scathaPetRare + " ")
-                    .append(Component.literal(data.rarePetDrops.get() + " ")
-                        .withColor(TextColor.BLUE))
-                    .append(UnicodeSymbol.scathaPetEpic + " ")
-                    .append(Component.literal(data.epicPetDrops.get() + " ")
-                        .withColor(TextColor.DARK_PURPLE))
-                    .append(UnicodeSymbol.scathaPetLegendary + " ")
-                    .append(Component.literal(String.valueOf(data.legendaryPetDrops.get()))
-                        .withColor(TextColor.GOLD))
-            );
+            .append("Pet Drops: " + data.petDrops.getTotal());
         if (data.scappaModeUnlocked.get()) component.append("\nScappa mode unlocked");
         return component;
     }

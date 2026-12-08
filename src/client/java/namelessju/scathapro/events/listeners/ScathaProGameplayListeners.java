@@ -361,21 +361,9 @@ public final class ScathaProGameplayListeners
         PersistentData.ProfileData profileData = scathaPro.getProfileData();
         int scathaKillsAtLastDropBefore = profileData.scathaKillsAtLastDrop.getOr(-1);
 
-
-        switch (data.scathaPetDrop().rarity())
-        {
-            case RARE:
-                profileData.rarePetDrops.set(profileData.rarePetDrops.get() + 1);
-                break;
-
-            case EPIC:
-                profileData.epicPetDrops.set(profileData.epicPetDrops.get() + 1);
-                break;
-
-            case LEGENDARY:
-                profileData.legendaryPetDrops.set(profileData.legendaryPetDrops.get() + 1);
-                break;
-        }
+        profileData.petDrops.set(data.scathaPetDrop().rarity(),
+            profileData.petDrops.get(data.scathaPetDrop().rarity()) + 1
+        );
 
         scathaPro.achievementLogicManager.updatePetDropAmountAchievements(true);
 

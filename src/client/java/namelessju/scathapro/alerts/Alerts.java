@@ -130,8 +130,9 @@ public class Alerts implements Iterable<Alert>
 
         scathaPetDropAlert = register(new Alert("scatha_pet_drop", "Scatha Pet Drop Alert", null,
             SoundData.vanilla("entity.wither.death", 0.75f, 0.8f),
-            new DynamicAlertTitleTemplate(
-                "Scatha Pet!", Style.EMPTY.withColor(TextColor.YELLOW),
+            new FullAlertTitleTemplate(
+                "Scatha Pet!", "LOOOOOT",
+                Style.EMPTY.withColor(TextColor.YELLOW), Style.EMPTY.withColor(TextColor.GRAY),
                 0, 130, 20
             ),
             scathaPro.config.alerts.scathaPetDropAlertEnabled

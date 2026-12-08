@@ -1,12 +1,12 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import net.minecraft.network.chat.CommonComponents;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 @NullMarked
-public enum MaxGamblingReelFakeScathaRarity implements DisplayNameProvider
+public enum MaxGamblingReelFakeScathaRarity implements DisplayTextProvider
 {
     NONE(null), RARE(Rarity.RARE), EPIC(Rarity.EPIC), LEGENDARY(Rarity.LEGENDARY);
 
@@ -18,7 +18,7 @@ public enum MaxGamblingReelFakeScathaRarity implements DisplayNameProvider
     }
 
     @Override
-    public String getDisplayName()
+    public String getDisplayText()
     {
         return rarity != null ? rarity.rarityName : CommonComponents.OPTION_OFF.getString();
     }

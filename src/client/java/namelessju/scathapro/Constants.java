@@ -45,21 +45,10 @@ public final class Constants
     public static final int wormSpawnCooldown = 30_000;
     public static final int wormLifetime = 30_000;
 
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceRare;
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceEpic;
-    /** The actual statistical chance calculated to match Hypixel's weird pet drop rolling system */
-    public static final float scathaPetBaseChanceLegendary;
-
-    static
+    public static final float scathaPetBaseChance = 0.00_75f;
+    public static float calculateScathaPetDropChance(float magicFind)
     {
-        ScathaPetDropChancesCalculation prodChances = new ScathaPetDropChancesCalculation(
-            0.00_6f, 0.00_3f, 0.00_1f
-        );
-        scathaPetBaseChanceRare = prodChances.rareChance;
-        scathaPetBaseChanceEpic = prodChances.epicChance;
-        scathaPetBaseChanceLegendary = prodChances.legendaryChance;
+        return Math.min(1f, scathaPetBaseChance * (1f + magicFind/100f));
     }
 
     public static final int maxLegitPetDropsAmount = 9999;
@@ -190,7 +179,7 @@ public final class Constants
             .set(DataComponents.CUSTOM_DATA, CustomData.EMPTY.update(data -> {
                 // lets resource packs detect this item as a Scatha pet
                 data.putString("id", ItemID.pet);
-                data.putString("petInfo", "{\"type\":\"SCATHA\",\"tier\":\"" + rarity.getTierString() + "\"}");
+                data.putString("petInfo", "{\"type\":\"SCATHA\",\"tier\":\"" + rarity.petTierID + "\"}");
             }))
             .build()
         );
@@ -262,22 +251,6 @@ public final class Constants
         public static boolean isBlackHole(@Nullable String skyBlockId)
         {
             return skyBlockId != null && skyBlockId.endsWith(_blackHoleSuffix);
-        }
-    }
-
-
-    private static class ScathaPetDropChancesCalculation
-    {
-        public final float rareChance;
-        public final float epicChance;
-        public final float legendaryChance;
-
-        public ScathaPetDropChancesCalculation(float rareChanceBestiary, float epicChanceBestiary, float legendaryChanceBestiary)
-        {
-            float totalChance = rareChanceBestiary + epicChanceBestiary + legendaryChanceBestiary;
-            this.rareChance = rareChanceBestiary * (rareChanceBestiary / totalChance);
-            this.epicChance = rareChanceBestiary * (epicChanceBestiary / totalChance);
-            this.legendaryChance = rareChanceBestiary * (legendaryChanceBestiary / totalChance);
         }
     }
 }

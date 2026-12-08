@@ -1,9 +1,9 @@
 package namelessju.scathapro.miscellaneous.data.enums;
 
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import org.jspecify.annotations.NonNull;
 
-public enum DropMessageRarityMode implements DisplayNameProvider
+public enum DropMessageRarityMode implements DisplayTextProvider
 {
     SUFFIX("Suffix", false, true),
     PREFIX("Prefix", true, true),
@@ -22,7 +22,7 @@ public enum DropMessageRarityMode implements DisplayNameProvider
     }
 
     @Override
-    public @NonNull String getDisplayName()
+    public @NonNull String getDisplayText()
     {
         return displayName;
     }

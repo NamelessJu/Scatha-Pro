@@ -7,7 +7,7 @@ public final class UnicodeSymbol
 
     // Custom symbols (high res)
     public static final char modIcon = '\uF250';
-    public static final char scathaPetAny = '\uF251';
+    public static final char scathaPetCommon = '\uF251';
     public static final char scathaPetRare = '\uF252';
     public static final char scathaPetEpic = '\uF253';
     public static final char scathaPetLegendary = '\uF254';
@@ -19,7 +19,6 @@ public final class UnicodeSymbol
     public static final char hypixelArrowRight = '\u279C';
     public static final char hypixelHeart = '\u2764';
     public static final char magicFind = '\uE01A';
-    public static final char petLuck = '\uE013';
     public static final char mobTypeIconSubterranean = '\uE083';
     public static final char mobTypeIconElusive = '\uE077';
     public static final char mobTypeIconShielded = '\uE080';

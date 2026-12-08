@@ -2,11 +2,11 @@ package namelessju.scathapro.miscellaneous.data.enums;
 
 import namelessju.scathapro.ScathaPro;
 import namelessju.scathapro.achievements.Achievement;
-import namelessju.scathapro.miscellaneous.data.DisplayNameProvider;
+import namelessju.scathapro.miscellaneous.data.DisplayTextProvider;
 import org.jspecify.annotations.NullMarked;
 
 @NullMarked
-public enum AchievementsListFilter implements DisplayNameProvider
+public enum AchievementsListFilter implements DisplayTextProvider
 {
     ALL("All",
         (_, _, _) -> true,
@@ -43,7 +43,7 @@ public enum AchievementsListFilter implements DisplayNameProvider
     }
 
     @Override
-    public String getDisplayName()
+    public String getDisplayText()
     {
         return displayName;
     }

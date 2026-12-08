@@ -6,6 +6,7 @@ import namelessju.scathapro.events.framework.DataEvent;
 import namelessju.scathapro.files.framework.JsonFile;
 import namelessju.scathapro.gui.menus.framework.screens.ConfigScreen;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
+import namelessju.scathapro.miscellaneous.data.enums.DropMessageScathaColor;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
 import namelessju.scathapro.miscellaneous.data.enums.Rarity;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
@@ -23,6 +24,8 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
 
     private final DataEvent.Listener<JsonFile.PrimitiveValueWithDefault<Boolean>> booleanChangeListener
         = _ -> updatePreview();
+    private final DataEvent.Listener<JsonFile.PrimitiveValueNullable<DropMessageScathaColor>> scathaColorChangeListener
+        = _ -> updatePreview();
     private final DataEvent.Listener<JsonFile.PrimitiveValueNullable<DropMessageRarityMode>> rarityModeChangeListener
         = _ -> updatePreview();
     private final DataEvent.Listener<JsonFile.PrimitiveValueNullable<DropMessageStatMode>> statModeChangeListener
@@ -32,11 +35,11 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
     {
         super(scathaPro, "Drop Message Extension Settings", parentScreen);
 
+        config.miscellaneous.dropMessageEmphasizeScathaText.onValueChanged(scathaColorChangeListener);
         config.miscellaneous.dropMessageRarityMode.onValueChanged(rarityModeChangeListener);
         config.miscellaneous.dropMessageRarityColored.onValueChanged(booleanChangeListener);
         config.miscellaneous.dropMessageRarityUppercase.onValueChanged(booleanChangeListener);
         config.miscellaneous.dropMessageMagicFindMode.onValueChanged(statModeChangeListener);
-        config.miscellaneous.dropMessagePetLuckMode.onValueChanged(statModeChangeListener);
         config.miscellaneous.dropMessageEmfMode.onValueChanged(statModeChangeListener);
     }
 
@@ -45,11 +48,11 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
     {
         super.onClose();
 
+        config.miscellaneous.dropMessageEmphasizeScathaText.removeOnValueChanged(scathaColorChangeListener);
         config.miscellaneous.dropMessageRarityMode.removeOnValueChanged(rarityModeChangeListener);
         config.miscellaneous.dropMessageRarityColored.removeOnValueChanged(booleanChangeListener);
         config.miscellaneous.dropMessageRarityUppercase.removeOnValueChanged(booleanChangeListener);
         config.miscellaneous.dropMessageMagicFindMode.removeOnValueChanged(statModeChangeListener);
-        config.miscellaneous.dropMessagePetLuckMode.removeOnValueChanged(statModeChangeListener);
         config.miscellaneous.dropMessageEmfMode.removeOnValueChanged(statModeChangeListener);
     }
 
@@ -62,18 +65,13 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
         previewWidget = gridBuilder.addFullWidth(new StringWidget(Component.empty(), font)
             .setMaxWidth(GridBuilder.WIDTH, StringWidget.TextOverflow.SCROLLING));
         gridBuilder.addFullWidth(new MultiLineTextWidget(
-            Component.literal("Use \"/" + scathaPro.mainCommand.getCommandName() + " profileStats\" to\nupdate the used stat values")
+            Component.literal("Use \"/" + scathaPro.mainCommand.getCommandName() + " magicFind\" to\nupdate the used Magic Find values")
                 .withColor(TextColor.GRAY),
             font
         ).setCentered(true));
         gridBuilder.addGap();
-        gridBuilder.addFullWidth(settingWidgets.petDropMessageExtensionAddRarity.build());
-        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionColoredRarity.build());
-        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionEmphasizedRarity.build());
-        gridBuilder.addGap();
+        gridBuilder.addSingleCell(settingWidgets.petDropMessageEmphasizeScathaText.build());
         gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionMagicFindMode.build());
-        gridBuilder.addSingleCell(settingWidgets.petDropMessageExtensionPetLuckMode.build());
-        gridBuilder.addFullWidth(settingWidgets.petDropMessageExtensionEMFMode.build());
         gridBuilder.applyToLayout(layout);
 
         addDoneButtonFooter();
@@ -85,7 +83,7 @@ public class DropMessageExtensionSettingsScreen extends ConfigScreen
     {
         if (previewWidget == null) return;
 
-        Component petDropMessage = Constants.generatePetDropMessage(Rarity.EPIC);
+        Component petDropMessage = Constants.generatePetDropMessage(Rarity.COMMON);
         previewWidget.setMessage(
             scathaPro.chatManager.extendPetDropMessage(
                 petDropMessage, StringDecomposer.getPlainText(petDropMessage),

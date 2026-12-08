@@ -12,10 +12,10 @@ import namelessju.scathapro.miscellaneous.data.enums.AchievementsListFilter;
 import namelessju.scathapro.miscellaneous.data.enums.ChatCopyButtonMode;
 import namelessju.scathapro.miscellaneous.data.enums.ChatPrefixType;
 import namelessju.scathapro.miscellaneous.data.enums.DateFormat;
-import namelessju.scathapro.miscellaneous.data.enums.DropMessageRarityMode;
+import namelessju.scathapro.miscellaneous.data.enums.DropMessageScathaColor;
 import namelessju.scathapro.miscellaneous.data.enums.DropMessageStatMode;
-import namelessju.scathapro.miscellaneous.data.enums.MaxGamblingReelFakeScathaRarity;
 import namelessju.scathapro.miscellaneous.data.enums.OldLobbyAlertTriggerMode;
+import namelessju.scathapro.miscellaneous.data.enums.PinnedAchievementsVisibility;
 import namelessju.scathapro.miscellaneous.data.enums.ScathaCoordsAction;
 import namelessju.scathapro.miscellaneous.data.enums.SecondaryWormStatsType;
 import namelessju.scathapro.miscellaneous.data.enums.TimeFormat;
@@ -526,61 +526,13 @@ public class SettingWidgets
         new String[] {"automatic", "screenshot"}
     ));
 
-    public final WidgetDefinition<CycleButton<?>> petDropMessageExtensionAddRarity = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
+    public final WidgetDefinition<CycleButton<?>> petDropMessageEmphasizeScathaText = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
         scathaPro -> ConfigScreen.nullableEnumCycleButton(
-            DropMessageRarityMode.class, "Add Scatha Rarity Text",
-            scathaPro.config.miscellaneous.dropMessageRarityMode, null,
+            DropMessageScathaColor.class, "Scatha Text Color",
+            scathaPro.config.miscellaneous.dropMessageEmphasizeScathaText, "Default",
             null, null
         ),
-        new String[] {"add", "scatha", "rarity", "text"}
-    ));
-    private final BiConsumer<ScathaPro, AbstractWidget> updateDropMessageColoredRarityConsumer = (scathaPro, widget) -> {
-        if (scathaPro.config.miscellaneous.dropMessageRarityMode.get() != null)
-        {
-            widget.active = true;
-            widget.setTooltip(null);
-        }
-        else
-        {
-            widget.active = false;
-            widget.setTooltip(tooltip(
-                Component.literal("Applies only when the rarity text is added").withColor(TextColor.YELLOW)
-            ));
-        }
-    };
-    public final WidgetDefinition<CycleButton<Boolean>> petDropMessageExtensionColoredRarity = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
-        scathaPro -> {
-            CycleButton<Boolean> button = ConfigScreen.booleanConfigButton(
-                "Colored Rarity", scathaPro.config.miscellaneous.dropMessageRarityColored
-            );
-            updateDropMessageColoredRarityConsumer.accept(scathaPro, button);
-            return button;
-        },
-        new String[] {"colored", "rarity"}
-    ));
-    private final BiConsumer<ScathaPro, AbstractWidget> updateDropMessageEmphasizedRarityConsumer = (scathaPro, widget) -> {
-        if (scathaPro.config.miscellaneous.dropMessageRarityMode.get() != null)
-        {
-            widget.active = true;
-            widget.setTooltip(null);
-        }
-        else
-        {
-            widget.active = false;
-            widget.setTooltip(tooltip(
-                Component.literal("Applies only when the rarity text is added").withColor(TextColor.YELLOW)
-            ));
-        }
-    };
-    public final WidgetDefinition<CycleButton<Boolean>> petDropMessageExtensionEmphasizedRarity = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
-        scathaPro -> {
-            CycleButton<Boolean> button = ConfigScreen.booleanConfigButton(
-                "Emphasized Rarity", scathaPro.config.miscellaneous.dropMessageRarityUppercase
-            );
-            updateDropMessageEmphasizedRarityConsumer.accept(scathaPro, button);
-            return button;
-        },
-        new String[] {"emphasized", "bold", "uppercase", "rarity"}
+        new String[] {"scatha", "text", "color", "colour"}
     ));
     public final WidgetDefinition<CycleButton<?>> petDropMessageExtensionMagicFindMode = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
         scathaPro -> ConfigScreen.nullableEnumCycleButton(
@@ -589,23 +541,6 @@ public class SettingWidgets
             null, null
         ),
         new String[] {"add", "magic", "find", "mf"}
-    ));
-    public final WidgetDefinition<CycleButton<?>> petDropMessageExtensionPetLuckMode = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
-        scathaPro -> ConfigScreen.nullableEnumCycleButton(
-            DropMessageStatMode.class, "Add Pet Luck",
-            scathaPro.config.miscellaneous.dropMessagePetLuckMode, null,
-            null, null
-        ),
-        new String[] {"add", "pet", "luck", "pl"}
-    ));
-    public final WidgetDefinition<CycleButton<?>> petDropMessageExtensionEMFMode = petDropsMessageExtensionSection.add(new WidgetDefinition<>(
-        scathaPro -> ConfigScreen.nullableEnumCycleButton(
-            DropMessageStatMode.class, "Add Effective Magic Find",
-            scathaPro.config.miscellaneous.dropMessageEmfMode, null,
-            _ -> tooltip("EMF (\"Effective Magic Find\"):\nMagic Find + Pet Luck combined"),
-            null
-        ),
-        new String[] {"add", "effective", "magic", "find", "emf"}
     ));
 
     public final WidgetDefinition<CycleButton<Boolean>> petDropItemPopupEnabled = petDropItemPopupSection.add(new WidgetDefinition<>(
@@ -713,7 +648,7 @@ public class SettingWidgets
                 if (newValue.isPresent())
                 {
                     ScathaCoordsAction action = newValue.get();
-                    if (action.explanation != null) component.append("\n\n" + action.getDisplayName() + ": ").append(action.explanation);
+                    if (action.explanation != null) component.append("\n\n" + action.getDisplayText() + ": ").append(action.explanation);
                 }
                 return tooltip(component);
             },
@@ -747,7 +682,7 @@ public class SettingWidgets
 
     public final WidgetDefinition<CycleButton<Boolean>> gamblingReelEnabled = gamblingReelSection.add(new WidgetDefinition<>(
         scathaPro -> ConfigScreen.booleanConfigButton(
-            "Gambling Reel Enabled", scathaPro.config.miscellaneous.dropsGamblingReelEnabled,
+            "Gambling Reel", scathaPro.config.miscellaneous.dropsGamblingReelEnabled,
             _ -> tooltip(Component.empty()
                 .append("Shows a gambling reel overlay when killing a Scatha that rolls for the drops.\n(Lands on an actual item you dropped)")
                 .append(Component.literal("\n\nNote: I discourage from real gambling with money!").withColor(TextColor.YELLOW))
@@ -786,6 +721,23 @@ public class SettingWidgets
         ).setStepSize(20).setValueComponentSupplier(TICKS_TO_SECONDS_COMPONENT_SUPPLIER),
         new String[] {"animation", "duration", "length", "time", "maximum", "seconds"}
     ));
+    public final WidgetDefinition<FloatSlider> gamblingReelScathaPetChance = gamblingReelSection.add(new WidgetDefinition<>(
+        scathaPro -> ConfigScreen.floatConfigSlider(
+                "Scatha Pet Slot Chance", 0.01f, 0.5f, scathaPro.config.miscellaneous.dropsGamblingReelScathaPetChance, null
+            )
+            .setStepSize(0.01f)
+            .setValueComponentSupplier(FloatSlider.PERCENTAGE_COMPONENT_SUPPLIER)
+            .setSliderTooltip(tooltip("The chance for each of the non-winning slots to display a Scatha pet")),
+        new String[] {"scatha", "pet", "slot", "chance"}
+    ));
+    public final WidgetDefinition<CycleButton<Boolean>> gamblingReelPrioritizeNearWin = gamblingReelSection.add(new WidgetDefinition<>(
+        scathaPro -> ConfigScreen.booleanConfigButton(
+            "Prioritize Near-Win", scathaPro.config.miscellaneous.dropsGamblingReelPrioritizeNearWin,
+            _ -> tooltip("Moves the first generated Scatha pet slot next to the winning slot"),
+            null
+        ),
+        new String[] {"prioritize", "near-win", "win"}
+    ));
     public final WidgetDefinition<CycleButton<Boolean>> gamblingReelRandomOffset = gamblingReelSection.add(new WidgetDefinition<>(
         scathaPro -> ConfigScreen.booleanConfigButton(
             "Apply Random Offset", scathaPro.config.miscellaneous.dropsGamblingReelApplyRandomOffset,
@@ -796,23 +748,6 @@ public class SettingWidgets
             null
         ),
         new String[] {"apply", "random", "offset"}
-    ));
-    public final WidgetDefinition<CycleButton<Boolean>> gamblingReelHideRarity = gamblingReelSection.add(new WidgetDefinition<>(
-        scathaPro -> ConfigScreen.booleanConfigButton(
-            "Hide Pet Rarity", scathaPro.config.miscellaneous.dropsGamblingReelHidePetRarity,
-            _ -> tooltip("Hides the rarities of any pet on the wheel (including the winning slot!)"),
-            null
-        ),
-        new String[] {"hide", "pet", "rarity"}
-    ));
-    public final WidgetDefinition<CycleButton<?>> gamblingReelMaxFakeRarity = gamblingReelSection.add(new WidgetDefinition<>(
-        scathaPro -> ConfigScreen.enumCycleButton(
-            MaxGamblingReelFakeScathaRarity.class, "Maximum Fake Pet Rarity",
-            scathaPro.config.miscellaneous.dropsGamblingReelMaxFakeScathaRarity,
-            _ -> tooltip("The highest rarity of Scatha pets that may be used to fill the non-winning slots that are scrolled past"),
-            null
-        ),
-        new String[] {"maximum", "fake", "pet", "rarity"}
     ));
 
 
@@ -845,6 +780,13 @@ public class SettingWidgets
         new String[] {"repeated", "unlock", "alerts", "notifications"}
     ));
 
+    public final WidgetDefinition<CycleButton<?>> achievementPinsVisibility = achievementPinsSection.add(new WidgetDefinition<>(
+        scathaPro -> ConfigScreen.enumCycleButton(
+            PinnedAchievementsVisibility.class, "Visibility", scathaPro.config.achievements.pinsVisibility,
+            null, null
+        ),
+        new String[] {"visibility", "visible"}
+    ));
     public final WidgetDefinition<FloatSlider> achievementPinsPositionX = achievementPinsSection.add(new WidgetDefinition<>(
         scathaPro -> screenPositionSlider("X Position", scathaPro.config.achievements.pinsOverlayPositionX),
         new String[] {"position", "location", "x", "horizontal"}
@@ -858,7 +800,7 @@ public class SettingWidgets
             "Scale",
             0.25f, 1.75f, scathaPro.config.achievements.pinsOverlayScale,
             null
-        ).setStepSize(0.01f).setValueComponentSupplier(FloatSlider.PERCENTAGE_COMPONENT_SUPPLIER),
+        ).setStepSize(0.05f).setValueComponentSupplier(FloatSlider.PERCENTAGE_COMPONENT_SUPPLIER),
         new String[] {"scale", "size", "zoom"}
     ));
     public final WidgetDefinition<IntegerSlider> achievementPinsNameSeconds = achievementPinsSection.add(new WidgetDefinition<>(
@@ -1030,12 +972,6 @@ public class SettingWidgets
         );
         scathaPro.config.alerts.antiSleepAlertIntervalMinutes.onMaxClamped(
             minMaxValue -> antiSleepAlertIntervalMax.forEach(intSlider -> intSlider.setMappedValue(minMaxValue.max(), false))
-        );
-        scathaPro.config.miscellaneous.dropMessageRarityColored.onValueChanged(
-            _ -> petDropMessageExtensionColoredRarity.forEach(cycleButton -> updateDropMessageColoredRarityConsumer.accept(scathaPro, cycleButton))
-        );
-        scathaPro.config.miscellaneous.dropMessageRarityUppercase.onValueChanged(
-            _ -> petDropMessageExtensionEmphasizedRarity.forEach(cycleButton -> updateDropMessageEmphasizedRarityConsumer.accept(scathaPro, cycleButton))
         );
         scathaPro.config.miscellaneous.dropsGamblingReelAnimationTicks.onMinClamped(
             minMaxValue -> gamblingReelDurationMin.forEach(intSlider -> intSlider.setMappedValue(minMaxValue.min(), false))
